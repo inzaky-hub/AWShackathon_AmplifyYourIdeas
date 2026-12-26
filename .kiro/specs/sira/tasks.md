@@ -51,7 +51,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Export `auth` from `amplify/backend.ts`
   - _Requirements: 1.1, 1.2, 1.5, 1.10, 1.15_
 
-- [-] 5. Implement auth screens and routing
+- [x] 5. Implement auth screens and routing
   - Install `react-router-dom` v6 and configure `createBrowserRouter` in `src/main.tsx`
   - Create `src/components/auth/AuthGuard.tsx` — checks Cognito session via `fetchAuthSession`, redirects to `/sign-in` if unauthenticated
   - Implement `src/pages/auth/SignIn.tsx` — email + password form, React Hook Form + Zod, error messages per Requirements 1.6, 1.8, 1.9, 1.10, 1.11
@@ -63,7 +63,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Apply `focus:ring-2 focus:ring-[#0071E3]` to all interactive elements (Requirement 18.5)
   - _Requirements: 1.1–1.15, 18.5, 18.6_
 
-- [ ] 6. Define AppSync GraphQL schema
+- [-] 6. Define AppSync GraphQL schema
   - Create `amplify/data/resource.ts` with all types from design.md: `Node`, `Edge`, `Proof`, `ValidationQueueItem`, `CVDocument`, `CVSection`, `CVEntry`, `CVVersion`, `ProviderConfig`, `UserProviderToken`, `OfferDiagnosticResult`
   - Add `@auth(rules: [{ allow: owner, ownerField: "ownerId" }])` to every model
   - Define mutations: `createProof`, `confirmEntity`, `rejectEntity`, `createEdge`, `deleteNode`, `connectGitHub`, `exportCV`, `runDiagnostic`, `saveVersion`, `deleteVersion`

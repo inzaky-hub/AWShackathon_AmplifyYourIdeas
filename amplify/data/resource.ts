@@ -1,16 +1,75 @@
-import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+﻿import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 
-// Minimal schema placeholder — expanded fully in Task 6
 const schema = a.schema({
-  Proof: a
-    .model({
-      type: a.string().required(),
-      title: a.string().required(),
-      status: a.string().required(),
-      extractedText: a.string(),
-      s3Key: a.string(),
-    })
-    .authorization((allow) => [allow.owner()]),
+
+  // ── Proof (evidence items) ──────────────────────────────────────
+  Proof: a.model({
+    type:          a.enum(['markdown', 'photo', 'github', 'zip', 'manual']),
+    title:         a.string().required(),
+    status:        a.enum(['pending', 'extracting', 'extracted', 'ocr_empty', 'ocr_failed', 'extraction_failed']),
+    extractedText: a.string(),
+    s3Key:         a.string(),
+    ocrPages:      a.integer().default(0),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── Knowledge Graph Node ────────────────────────────────────────
+  GraphNode: a.model({
+    type:        a.enum(['Person', 'Skill', 'Project', 'Experience', 'Training', 'ProofRef', 'Client', 'Technology']),
+    label:       a.string().required(),
+    properties:  a.json(),
+    confirmedAt: a.datetime(),
+    sourceProofId: a.string(),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── Knowledge Graph Edge ────────────────────────────────────────
+  GraphEdge: a.model({
+    sourceNodeId: a.string().required(),
+    targetNodeId: a.string().required(),
+    label:        a.enum(['proves', 'belongs_to', 'learned_in', 'used_in', 'employed_by', 'trained_at']),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── Validation Queue Item ───────────────────────────────────────
+  ValidationQueueItem: a.model({
+    entityType:    a.enum(['Technology', 'Skill', 'Client', 'Date_Range', 'Amount']),
+    value:         a.string().required(),
+    editedValue:   a.string(),
+    originalValue: a.string(),
+    confidence:    a.float().required(),
+    sourceProofId: a.string().required(),
+    sourceExcerpt: a.string(),
+    status:        a.enum(['pending', 'confirmed', 'rejected']),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── CV Document ─────────────────────────────────────────────────
+  CVDocument: a.model({
+    templateId:  a.enum(['minimal', 'modern', 'compact']),
+    sections:    a.json(),
+    typography:  a.json(),
+    accentColor: a.string().default('#0071E3'),
+    atsMode:     a.boolean().default(false),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── CV Version ──────────────────────────────────────────────────
+  CVVersion: a.model({
+    name:     a.string().required(),
+    notes:    a.string(),
+    snapshot: a.json().required(),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── Offer Diagnostic ────────────────────────────────────────────
+  OfferDiagnostic: a.model({
+    offerText: a.string().required(),
+    keywords:  a.json(),
+  }).authorization(allow => [allow.owner()]),
+
+  // ── Provider Config (admin-managed) ─────────────────────────────
+  ProviderConfig: a.model({
+    providerId:   a.string().required(),
+    displayName:  a.string().required(),
+    state:        a.enum(['active', 'inactive']),
+    mode:         a.enum(['api', 'scraper']),
+  }).authorization(allow => [allow.authenticated()]),
+
 });
 
 export type Schema = typeof schema;

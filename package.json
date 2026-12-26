@@ -13,11 +13,13 @@
     "@aws-amplify/ui-react": "^6.15.8",
     "@hookform/resolvers": "^7.0.29",
     "aws-amplify": "^6.22.3",
+    "nanoid": "^6.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.94.0",
     "react-router-dom": "^7.18.8",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@aws-amplify/backend": "^1.25.1",
