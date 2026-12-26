@@ -9,6 +9,7 @@ import { ValidationQueue } from './pages/ValidationQueue'
 import { GraphView } from './pages/GraphView'
 import { OfferDiagnostic } from './pages/OfferDiagnostic'
 import { GitHubCallback } from './pages/GitHubCallback'
+import { Admin } from './pages/Admin'
 import { SignIn } from './pages/auth/SignIn'
 import { SignUp } from './pages/auth/SignUp'
 import { VerifyEmail } from './pages/auth/VerifyEmail'
@@ -61,7 +62,7 @@ const router = createBrowserRouter([
   { path: '/diagnostic', element: <AuthGuard><Shell path="/diagnostic"><OfferDiagnostic /></Shell></AuthGuard> },
   { path: '/cv',       element: <AuthGuard><Shell path="/cv"><PlaceholderPage title="Editeur CV" /></Shell></AuthGuard> },
   { path: '/settings', element: <AuthGuard><Shell path="/settings"><PlaceholderPage title="Parametres" /></Shell></AuthGuard> },
-  { path: '/admin',    element: <AuthGuard><Shell path="/admin"><PlaceholderPage title="Administration" /></Shell></AuthGuard> },
+  { path: '/admin',    element: <AuthGuard><Shell path="/admin"><Admin /></Shell></AuthGuard> },
 ])
 
 export function App() { return <RouterProvider router={router} /> }
