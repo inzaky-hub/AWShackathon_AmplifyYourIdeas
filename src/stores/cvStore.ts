@@ -1,6 +1,6 @@
 ﻿import { create } from 'zustand'
 import { nanoid } from 'nanoid'
-import type { CVDocument, CVSection, CVEntry, Typography, TemplateId, SectionType, GraphNode } from '../types/domain'
+import type { CVDocument, CVSection, CVEntry, Typography, TemplateId, SectionType, GraphNode, OfferDiagnosticResult } from '../types/domain'
 
 const DEFAULT_DOCUMENT: CVDocument = {
   ownerId: '',
@@ -42,6 +42,7 @@ interface CVStore {
   reorderEntries: (sectionId: string, from: number, to: number) => void
   populateFromGraph: (sectionId: string, nodes: GraphNode[]) => void
   linkProof: (entryId: string, proofId: string) => void
+  loadDiagnosticResult: (result: OfferDiagnosticResult) => void
 
   // Active editing
   setActive: (entryId: string | null, field?: string | null) => void
@@ -215,5 +216,81 @@ export const useCVStore = create<CVStore>((set, get) => ({
     },
   })),
 
+  loadDiagnosticResult: (result) => {
+    // Create CV entries from proven + to_confirm keywords
+    const provenKeywords = result.keywords
+      .filter(k => k.status === 'proven' || k.status === 'to_confirm')
+      .map(k => k.keyword)
+
+    if (provenKeywords.length === 0) return
+
+    set(s => {
+      const sections = [...s.document.sections]
+
+      // Find existing Skills section or create one
+      let skillsSectionIdx = sections.findIndex(sec => sec.type === 'Skills')
+      if (skillsSectionIdx === -1) {
+        sections.push({
+          id: nanoid(),
+          type: 'Skills',
+          heading: 'Compétences',
+          visible: true,
+          entries: [],
+        })
+        skillsSectionIdx = sections.length - 1
+      }
+
+      // Add entries for each proven keyword (avoid duplicates)
+      const existingTitles = new Set(
+        sections[skillsSectionIdx].entries.map(e => e.title.toLowerCase())
+      )
+
+      const newEntries: CVEntry[] = provenKeywords
+        .filter(kw => !existingTitles.has(kw.toLowerCase()))
+        .map(kw => ({
+          id: nanoid(),
+          title: kw,
+          linkedProofIds: [],
+        }))
+
+      if (newEntries.length > 0) {
+        sections[skillsSectionIdx] = {
+          ...sections[skillsSectionIdx],
+          entries: [...sections[skillsSectionIdx].entries, ...newEntries],
+        }
+      }
+
+      return {
+        isDirty: true,
+        document: {
+          ...s.document,
+          sections,
+          updatedAt: new Date().toISOString(),
+        },
+      }
+    })
+  },
+
   setActive: (entryId, field = null) => set({ activeEntryId: entryId, activeField: field }),
 }))
+
+// Auto-save to localStorage (debounced 500ms)
+let saveTimer: ReturnType<typeof setTimeout> | null = null
+useCVStore.subscribe(state => {
+  if (!state.isDirty) return
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem('sira_cv_draft', JSON.stringify(state.document))
+    } catch { /* storage full — ignore */ }
+  }, 500)
+})
+
+// Restore from localStorage on first load
+const savedDraft = localStorage.getItem('sira_cv_draft')
+if (savedDraft) {
+  try {
+    const doc = JSON.parse(savedDraft) as CVDocument
+    useCVStore.getState().loadDocument(doc)
+  } catch { /* corrupt — ignore */ }
+}
