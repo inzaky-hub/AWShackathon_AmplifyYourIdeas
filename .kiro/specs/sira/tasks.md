@@ -94,7 +94,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Persist `cvStore.document` to `localStorage` with debounce (500ms) as an auto-save fallback
   - _Requirements: 13.1, 11.6_
 
-- [-] 10. Implement Markdown editor (Proof capture — markdown type)
+- [x] 10. Implement Markdown editor (Proof capture — markdown type)
   - Install `@codemirror/lang-markdown`, `@codemirror/view`, `@codemirror/state`, `react-markdown`
   - Create `src/components/capture/MarkdownEditor.tsx`:
     - CodeMirror 6 editor on the left, `react-markdown` live preview on the right
@@ -105,7 +105,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Display success toast "Proof saved" and clear editor
   - _Requirements: 2.1–2.8_
 
-- [-] 11. Implement photo/document upload (Proof capture — photo type)
+- [x] 11. Implement photo/document upload (Proof capture — photo type)
   - Install `react-dropzone`
   - Create `src/components/capture/PhotoUpload.tsx`:
     - Accept JPEG, PNG, PDF; reject others with message from Requirement 3.7
@@ -113,7 +113,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Show upload progress bar; on completion call `createProof` mutation with `type: "photo"` and `s3Key`
   - _Requirements: 3.1–3.3, 3.6–3.7_
 
-- [-] 12. Implement quick manual entry form
+- [x] 12. Implement quick manual entry form
   - Create `src/components/capture/ManualEntryForm.tsx` with React Hook Form + Zod:
     - Fields: `type` (select: Experience | Training | Skill), `title` (required), `description` (optional), `startDate` (required, YYYY-MM-DD), `endDate` (optional, YYYY-MM-DD)
     - Zod refinement: if `type == Experience` and both dates provided, assert `endDate >= startDate` (Requirement 6.4)
@@ -122,7 +122,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - On submit call `createProof` mutation with `type: "manual"` and form payload
   - _Requirements: 6.1–6.6_
 
-- [ ] 13. Implement OCR processor Lambda
+- [-] 13. Implement OCR processor Lambda
   - Create `amplify/functions/ocr-processor/handler.ts`:
     - Triggered by S3 `ObjectCreated` event under `proofs/`
     - Read `ocrPagesUsed` from DynamoDB for the owner; if ≥ 100, update Proof status to `"ocr-failed"` with quota message and exit (Requirement 3.9–3.10)
@@ -132,7 +132,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - On success: concatenate lines, update PROOF record with `extractedText`, increment `ocrPagesUsed`, invoke `extraction-engine` Lambda
   - _Requirements: 3.3–3.5, 3.9–3.10, 17.5_
 
-- [ ] 14. Implement Extraction Engine (Lambda + browser mirror)
+- [-] 14. Implement Extraction Engine (Lambda + browser mirror)
   - Create `src/lib/extractionEngine.ts` implementing the 9-step algorithm from design.md exactly:
     1. NFC normalize + CRLF → LF
     2. Tokenize on `/[\s,;:()\[\]{}<>"'\`\/\\]+/`
