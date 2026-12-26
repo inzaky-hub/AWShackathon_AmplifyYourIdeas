@@ -1,0 +1,10 @@
+rules:
+  - capability: shell
+    match:
+      - "npx *"
+      - "npm *"
+    effect: allow
+  - capability: fs_read
+    effect: allow
+  - capability: fs_write
+    effect: allow

@@ -1,0 +1,475 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Bootstrap Amplify Gen 2 project with React + TypeScript + Vite": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263473158
+      },
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263480143
+      },
+      {
+        "executionId": "3403317f-8ed1-4074-b0bb-f4a046e9dddb",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798266791063
+      },
+      {
+        "executionId": "123e989a-6fc2-42fd-8fe7-678a46aecb5b",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798267419279
+      }
+    ],
+    "2. Configure Tailwind CSS with design-system tokens": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263473768
+      }
+    ],
+    "3. Build AppShell three-column layout": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263473819
+      }
+    ],
+    "4. Configure Amplify Auth (Cognito user pool)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263473896
+      }
+    ],
+    "5. Implement auth screens and routing": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263473933
+      }
+    ],
+    "6. Define AppSync GraphQL schema": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263473972
+      }
+    ],
+    "7. Configure DynamoDB single-table and GSIs": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474008
+      }
+    ],
+    "8. Configure S3 bucket and presigned URL helper": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474044
+      }
+    ],
+    "9. Set up Zustand stores (cvStore and graphStore)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474105
+      }
+    ],
+    "10. Implement Markdown editor (Proof capture — markdown type)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474146
+      }
+    ],
+    "11. Implement photo/document upload (Proof capture — photo type)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474208
+      }
+    ],
+    "12. Implement quick manual entry form": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474244
+      }
+    ],
+    "13. Implement OCR processor Lambda": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474280
+      }
+    ],
+    "14. Implement Extraction Engine (Lambda + browser mirror)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474317
+      }
+    ],
+    "15. Implement Validation Queue UI": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474351
+      }
+    ],
+    "16. Implement confirmEntity AppSync resolver (transaction)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474396
+      }
+    ],
+    "17. Implement D3 Graph Visualizer": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474431
+      }
+    ],
+    "18. Implement Graph list-view fallback": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474467
+      }
+    ],
+    "19. Implement Node detail panel": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474504
+      }
+    ],
+    "20. Implement Provider interface and ProviderRegistry": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474540
+      }
+    ],
+    "21. Implement GitHub OAuth flow (Lambda + frontend)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474579
+      }
+    ],
+    "22. Implement Admin panel (provider toggle UI)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474615
+      }
+    ],
+    "23. Implement ZIP upload UI and S3 upload": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474650
+      }
+    ],
+    "24. Implement ZIP parser Lambda": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474685
+      }
+    ],
+    "25. Implement Offer Diagnostic Lambda": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474720
+      }
+    ],
+    "26. Implement Offer Diagnostic UI": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474757
+      }
+    ],
+    "27. Implement CVDocument data model and cvStore actions": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474792
+      }
+    ],
+    "28. Build SectionTree component": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474825
+      }
+    ],
+    "29. Build CVPreview with react-pdf/renderer": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474863
+      }
+    ],
+    "30. Implement Minimal CV template": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474906
+      }
+    ],
+    "31. Implement Modern CV template": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474941
+      }
+    ],
+    "32. Implement Compact CV template": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263474977
+      }
+    ],
+    "33. Implement inline click-to-edit in CVPreview": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475015
+      }
+    ],
+    "34. Implement @dnd-kit drag-and-drop for sections and entries": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475049
+      }
+    ],
+    "35. Implement CVToolbar (typography, color, ATS toggle, export)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475099
+      }
+    ],
+    "36. Implement CV PDF export (client-side + ATS Lambda fallback)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475181
+      }
+    ],
+    "37. Implement \"Populate from graph\" and Proof badge/strength": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475218
+      }
+    ],
+    "38. Implement \"Targeted CV\" mode": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475263
+      }
+    ],
+    "39. Implement CV Version management": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475300
+      }
+    ],
+    "40. Implement Settings screen": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475339
+      }
+    ],
+    "41. Implement KMS token encryption in Lambda": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475378
+      }
+    ],
+    "42. Implement CloudWatch auth event logging": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475412
+      }
+    ],
+    "43. Implement account deletion (cascade)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475453
+      }
+    ],
+    "44. Checkpoint — verify core backend and auth": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475491
+      }
+    ],
+    "45. Set up fast-check and Vitest for property-based tests": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475527
+      }
+    ],
+    "46.1 Implement property test for extraction idempotence": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475564
+      }
+    ],
+    "47.1 Implement property test for confidence score invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475600
+      }
+    ],
+    "48.1 Implement property test for dedup normalization invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475636
+      }
+    ],
+    "49.1 Implement property test for CV round-trip completeness": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475673
+      }
+    ],
+    "50.1 Implement property test for Markdown escaping safety": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475712
+      }
+    ],
+    "51.1 Implement property test for edge integrity invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475753
+      }
+    ],
+    "52.1 Implement property test for VQ non-bypass invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475789
+      }
+    ],
+    "53.1 Implement property test for diagnostic partition invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475825
+      }
+    ],
+    "54.1 Implement property test for date ordering invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475863
+      }
+    ],
+    "55.1 Implement property test for data isolation invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475899
+      }
+    ],
+    "56.1 Implement property test for template switch invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475938
+      }
+    ],
+    "57.1 Implement property test for reorder permutation invariant": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263475976
+      }
+    ],
+    "58.1 Implement property test for PDF export section completeness": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476053
+      }
+    ],
+    "59. Implement empty states for all screens": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476088
+      }
+    ],
+    "60. Implement loading states and skeleton screens": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476126
+      }
+    ],
+    "61. Implement React Error Boundaries": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476168
+      }
+    ],
+    "62. Implement WCAG 2.1 AA audit and fixes": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476204
+      }
+    ],
+    "63. Implement responsive layout (mobile sidebar collapse)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476244
+      }
+    ],
+    "64. Configure Amplify CI/CD pipeline (GitHub → auto-deploy)": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476281
+      }
+    ],
+    "65. Final checkpoint — ensure all tests pass, deploy, and validate": [
+      {
+        "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798263476317
+      }
+    ]
+  }
+}
