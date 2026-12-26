@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell'
 import { Sidebar } from './components/layout/Sidebar'
 import { RightPanel } from './components/layout/RightPanel'
 import { Dashboard } from './pages/Dashboard'
+import { ProofCapture } from './pages/ProofCapture'
 import { SignIn } from './pages/auth/SignIn'
 import { SignUp } from './pages/auth/SignUp'
 import { VerifyEmail } from './pages/auth/VerifyEmail'
@@ -18,14 +19,26 @@ const RECENT_NOTES = [
   { id:'5', title:'Modelisation tresorerie 13S' },
 ]
 
-function ProtectedLayout({ children, currentPath }: { children: React.ReactNode; currentPath: string }) {
+function Shell({ children, path }: { children: React.ReactNode; path: string }) {
   return (
     <AppShell
-      sidebar={<Sidebar currentPath={currentPath} validationQueueCount={3} recentNotes={RECENT_NOTES} userName="Amadou Diallo" userInitials="AD" />}
+      sidebar={<Sidebar currentPath={path} validationQueueCount={3} recentNotes={RECENT_NOTES} userName="Amadou Diallo" userInitials="AD" />}
       rightPanel={<RightPanel />}
     >
       {children}
     </AppShell>
+  )
+}
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <div className="flex-1 p-8 flex items-center justify-center">
+      <div className="text-center">
+        <span className="material-symbols-outlined text-[48px] text-on-surface-variant" aria-hidden="true">construction</span>
+        <p className="font-headline text-headline-md text-on-surface-variant mt-3">{title}</p>
+        <p className="font-body text-body-sm text-on-surface-variant mt-1">En cours d implementation</p>
+      </div>
+    </div>
   )
 }
 
@@ -35,30 +48,16 @@ const router = createBrowserRouter([
   { path: '/verify-email',           element: <VerifyEmail /> },
   { path: '/reset-password',         element: <ResetPasswordRequest /> },
   { path: '/reset-password/confirm', element: <ResetPasswordConfirm /> },
-  {
-    path: '/',
-    element: <AuthGuard><ProtectedLayout currentPath="/"><Dashboard /></ProtectedLayout></AuthGuard>,
-  },
-  {
-    path: '/graph',
-    element: <AuthGuard><ProtectedLayout currentPath="/graph"><div className="p-8 text-on-surface-variant">Graphe — a venir</div></ProtectedLayout></AuthGuard>,
-  },
-  {
-    path: '/diagnostic',
-    element: <AuthGuard><ProtectedLayout currentPath="/diagnostic"><div className="p-8 text-on-surface-variant">Diagnostic — a venir</div></ProtectedLayout></AuthGuard>,
-  },
-  {
-    path: '/cv',
-    element: <AuthGuard><ProtectedLayout currentPath="/cv"><div className="p-8 text-on-surface-variant">CV Editor — a venir</div></ProtectedLayout></AuthGuard>,
-  },
-  {
-    path: '/settings',
-    element: <AuthGuard><ProtectedLayout currentPath="/settings"><div className="p-8 text-on-surface-variant">Parametres — a venir</div></ProtectedLayout></AuthGuard>,
-  },
+  { path: '/',         element: <AuthGuard><Shell path="/"><Dashboard /></Shell></AuthGuard> },
+  { path: '/capture',  element: <AuthGuard><Shell path="/capture"><ProofCapture /></Shell></AuthGuard> },
+  { path: '/queue',    element: <AuthGuard><Shell path="/queue"><PlaceholderPage title="File de validation" /></Shell></AuthGuard> },
+  { path: '/graph',    element: <AuthGuard><Shell path="/graph"><PlaceholderPage title="Graphe de parcours" /></Shell></AuthGuard> },
+  { path: '/skills',   element: <AuthGuard><Shell path="/skills"><PlaceholderPage title="Mes competences" /></Shell></AuthGuard> },
+  { path: '/diagnostic', element: <AuthGuard><Shell path="/diagnostic"><PlaceholderPage title="Diagnostic d offre" /></Shell></AuthGuard> },
+  { path: '/cv',       element: <AuthGuard><Shell path="/cv"><PlaceholderPage title="Editeur CV" /></Shell></AuthGuard> },
+  { path: '/settings', element: <AuthGuard><Shell path="/settings"><PlaceholderPage title="Parametres" /></Shell></AuthGuard> },
+  { path: '/admin',    element: <AuthGuard><Shell path="/admin"><PlaceholderPage title="Administration" /></Shell></AuthGuard> },
 ])
 
-export function App() {
-  return <RouterProvider router={router} />
-}
-
+export function App() { return <RouterProvider router={router} /> }
 export default App

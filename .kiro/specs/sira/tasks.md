@@ -72,14 +72,14 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Export `data` from `amplify/backend.ts`
   - _Requirements: 10.1–10.6, 16.1, 16.3_
 
-- [-] 7. Configure DynamoDB single-table and GSIs
+- [x] 7. Configure DynamoDB single-table and GSIs
   - Add custom CDK overrides in `amplify/backend.ts` to:
     - Set table name to `SiraMain` and billing mode to `PAY_PER_REQUEST`
     - Add GSI-1: `GSI1PK` (hash) + `GSI1SK` (range), projection `ALL`
   - Write a DynamoDB access-pattern comment block documenting all 12 access patterns from design.md
   - _Requirements: 10.1, 17.4_
 
-- [-] 8. Configure S3 bucket and presigned URL helper
+- [x] 8. Configure S3 bucket and presigned URL helper
   - Edit `amplify/storage/resource.ts` to define bucket `sira-uploads` with:
     - `BlockPublicAccess: true` for all four settings
     - Allowed paths: `proofs/{entity_id}/*`, `exports/{entity_id}/*`, `pdfs/{entity_id}/*`
@@ -94,7 +94,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Persist `cvStore.document` to `localStorage` with debounce (500ms) as an auto-save fallback
   - _Requirements: 13.1, 11.6_
 
-- [ ] 10. Implement Markdown editor (Proof capture — markdown type)
+- [-] 10. Implement Markdown editor (Proof capture — markdown type)
   - Install `@codemirror/lang-markdown`, `@codemirror/view`, `@codemirror/state`, `react-markdown`
   - Create `src/components/capture/MarkdownEditor.tsx`:
     - CodeMirror 6 editor on the left, `react-markdown` live preview on the right
@@ -105,7 +105,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Display success toast "Proof saved" and clear editor
   - _Requirements: 2.1–2.8_
 
-- [ ] 11. Implement photo/document upload (Proof capture — photo type)
+- [-] 11. Implement photo/document upload (Proof capture — photo type)
   - Install `react-dropzone`
   - Create `src/components/capture/PhotoUpload.tsx`:
     - Accept JPEG, PNG, PDF; reject others with message from Requirement 3.7
@@ -113,7 +113,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Show upload progress bar; on completion call `createProof` mutation with `type: "photo"` and `s3Key`
   - _Requirements: 3.1–3.3, 3.6–3.7_
 
-- [ ] 12. Implement quick manual entry form
+- [-] 12. Implement quick manual entry form
   - Create `src/components/capture/ManualEntryForm.tsx` with React Hook Form + Zod:
     - Fields: `type` (select: Experience | Training | Skill), `title` (required), `description` (optional), `startDate` (required, YYYY-MM-DD), `endDate` (optional, YYYY-MM-DD)
     - Zod refinement: if `type == Experience` and both dates provided, assert `endDate >= startDate` (Requirement 6.4)
