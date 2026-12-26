@@ -148,7 +148,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Publish AppSync subscription event after batch write so the browser receives new VQ items in real time
   - _Requirements: 8.1–8.6_
 
-- [-] 15. Implement Validation Queue UI
+- [x] 15. Implement Validation Queue UI
   - Create `src/components/queue/EntityCard.tsx`:
     - Display entity type badge, extracted value, confidence bar, `sourceExcerpt` (up to 200 chars)
     - Inline edit field (shown on pencil-click); on edit, store `originalValue` alongside edited value
@@ -167,7 +167,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - After successful `confirmEntity`, fire `onNodeAdded` subscription
   - _Requirements: 9.2, 10.4–10.5_
 
-- [ ] 17. Implement D3 Graph Visualizer
+- [-] 17. Implement D3 Graph Visualizer
   - Install `d3` and `@types/d3`
   - Create `src/components/graph/GraphVisualizer.tsx`:
     - `useRef` canvas; mount D3 force simulation (`forceLink`, `forceManyBody`, `forceCenter`) in `useEffect`
