@@ -18,7 +18,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Add `amplify_outputs.json` to `.gitignore`
   - _Requirements: 19.1, 19.2_
 
-- [ ] 2. Configure Tailwind CSS with design-system tokens
+- [x] 2. Configure Tailwind CSS with design-system tokens
   - Install Tailwind CSS v3 and its Vite plugin (`tailwindcss`, `postcss`, `autoprefixer`)
   - Create `tailwind.config.ts` extending the default theme with:
     - Colors: `primary: '#0071E3'`, `bg-page: '#F5F5F7'`, `surface: '#FFFFFF'`, `surface-secondary: '#F2F2F7'`
@@ -30,7 +30,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Verify Tailwind JIT purges `src/**/*.{ts,tsx}`
   - _Requirements: 18.2_
 
-- [ ] 3. Build AppShell three-column layout
+- [x] 3. Build AppShell three-column layout
   - Create `src/components/layout/AppShell.tsx` with a three-column CSS grid: `240px | 1fr | 300px`
   - Create `src/components/layout/Sidebar.tsx` (fixed 240px left column, `bg-white`, `border-r`)
   - Create `src/components/layout/MainWorkspace.tsx` (flex-1 scrollable center column)
@@ -40,7 +40,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Wire navigation items: Dashboard, Capture, Queue, Graph, Diagnostic, CV, Settings, Admin
   - _Requirements: 18.3_
 
-- [ ] 4. Configure Amplify Auth (Cognito user pool)
+- [x] 4. Configure Amplify Auth (Cognito user pool)
   - Edit `amplify/auth/resource.ts` to define user pool with:
     - `loginWith: { email: true }`
     - Password policy: min 8, max 128, requireUppercase, requireLowercase, requireDigits
@@ -51,7 +51,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Export `auth` from `amplify/backend.ts`
   - _Requirements: 1.1, 1.2, 1.5, 1.10, 1.15_
 
-- [ ] 5. Implement auth screens and routing
+- [-] 5. Implement auth screens and routing
   - Install `react-router-dom` v6 and configure `createBrowserRouter` in `src/main.tsx`
   - Create `src/components/auth/AuthGuard.tsx` — checks Cognito session via `fetchAuthSession`, redirects to `/sign-in` if unauthenticated
   - Implement `src/pages/auth/SignIn.tsx` — email + password form, React Hook Form + Zod, error messages per Requirements 1.6, 1.8, 1.9, 1.10, 1.11
