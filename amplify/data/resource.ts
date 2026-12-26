@@ -1,6 +1,7 @@
 ﻿import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 import { confirmEntityFn } from '../functions/confirm-entity/resource';
 import { offerDiagnosticFn } from '../functions/offer-diagnostic/resource';
+import { githubProviderFn } from '../functions/github-provider/resource';
 
 const schema = a.schema({
 
@@ -93,6 +94,28 @@ const schema = a.schema({
     .returns(a.ref('OfferDiagnostic'))
     .authorization(allow => [allow.authenticated()])
     .handler(a.handler.function(offerDiagnosticFn)),
+
+  /**
+   * connectGitHub — exchanges a GitHub OAuth code for an access token,
+   * fetches repos, normalises them into VQ items and creates a Proof record.
+   * Returns true on success.
+   */
+  connectGitHub: a
+    .mutation()
+    .arguments({ code: a.string().required(), csrfState: a.string() })
+    .returns(a.boolean())
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(githubProviderFn)),
+
+  /**
+   * disconnectGitHub — removes the stored GitHub token for the calling user.
+   */
+  disconnectGitHub: a
+    .mutation()
+    .arguments({ unused: a.boolean() })
+    .returns(a.boolean())
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(githubProviderFn)),
 
   // ── Provider Config (admin-managed) ─────────────────────────────
   ProviderConfig: a.model({

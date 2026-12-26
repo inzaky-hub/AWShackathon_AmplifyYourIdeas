@@ -8,6 +8,7 @@ import { ProofCapture } from './pages/ProofCapture'
 import { ValidationQueue } from './pages/ValidationQueue'
 import { GraphView } from './pages/GraphView'
 import { OfferDiagnostic } from './pages/OfferDiagnostic'
+import { GitHubCallback } from './pages/GitHubCallback'
 import { SignIn } from './pages/auth/SignIn'
 import { SignUp } from './pages/auth/SignUp'
 import { VerifyEmail } from './pages/auth/VerifyEmail'
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
   { path: '/verify-email',           element: <VerifyEmail /> },
   { path: '/reset-password',         element: <ResetPasswordRequest /> },
   { path: '/reset-password/confirm', element: <ResetPasswordConfirm /> },
+  { path: '/auth/github/callback',   element: <GitHubCallback /> },
   { path: '/',         element: <AuthGuard><Shell path="/"><Dashboard /></Shell></AuthGuard> },
   { path: '/capture',  element: <AuthGuard><Shell path="/capture"><ProofCapture /></Shell></AuthGuard> },
   { path: '/queue',    element: <AuthGuard><Shell path="/queue"><ValidationQueue /></Shell></AuthGuard> },
