@@ -122,7 +122,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - On submit call `createProof` mutation with `type: "manual"` and form payload
   - _Requirements: 6.1–6.6_
 
-- [-] 13. Implement OCR processor Lambda
+- [x] 13. Implement OCR processor Lambda
   - Create `amplify/functions/ocr-processor/handler.ts`:
     - Triggered by S3 `ObjectCreated` event under `proofs/`
     - Read `ocrPagesUsed` from DynamoDB for the owner; if ≥ 100, update Proof status to `"ocr-failed"` with quota message and exit (Requirement 3.9–3.10)
@@ -132,7 +132,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - On success: concatenate lines, update PROOF record with `extractedText`, increment `ocrPagesUsed`, invoke `extraction-engine` Lambda
   - _Requirements: 3.3–3.5, 3.9–3.10, 17.5_
 
-- [-] 14. Implement Extraction Engine (Lambda + browser mirror)
+- [x] 14. Implement Extraction Engine (Lambda + browser mirror)
   - Create `src/lib/extractionEngine.ts` implementing the 9-step algorithm from design.md exactly:
     1. NFC normalize + CRLF → LF
     2. Tokenize on `/[\s,;:()\[\]{}<>"'\`\/\\]+/`
@@ -148,7 +148,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Publish AppSync subscription event after batch write so the browser receives new VQ items in real time
   - _Requirements: 8.1–8.6_
 
-- [ ] 15. Implement Validation Queue UI
+- [-] 15. Implement Validation Queue UI
   - Create `src/components/queue/EntityCard.tsx`:
     - Display entity type badge, extracted value, confidence bar, `sourceExcerpt` (up to 200 chars)
     - Inline edit field (shown on pencil-click); on edit, store `originalValue` alongside edited value
