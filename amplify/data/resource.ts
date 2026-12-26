@@ -1,4 +1,5 @@
 ﻿import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { confirmEntityFn } from '../functions/confirm-entity/resource';
 
 const schema = a.schema({
 
@@ -61,6 +62,25 @@ const schema = a.schema({
     offerText: a.string().required(),
     keywords:  a.json(),
   }).authorization(allow => [allow.owner()]),
+
+  // ── Custom Mutations ────────────────────────────────────────────
+
+  /**
+   * confirmEntity — atomic transaction resolver:
+   *   1. Authorize (identity.sub == item.owner)
+   *   2. Delete the ValidationQueueItem
+   *   3. Put a new GraphNode
+   * Returns the created GraphNode, or null on error.
+   */
+  confirmEntity: a
+    .mutation()
+    .arguments({
+      id: a.string().required(),
+      editedValue: a.string(),
+    })
+    .returns(a.ref('GraphNode'))
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(confirmEntityFn)),
 
   // ── Provider Config (admin-managed) ─────────────────────────────
   ProviderConfig: a.model({
