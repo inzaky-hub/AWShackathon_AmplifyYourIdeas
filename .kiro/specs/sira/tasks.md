@@ -63,7 +63,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Apply `focus:ring-2 focus:ring-[#0071E3]` to all interactive elements (Requirement 18.5)
   - _Requirements: 1.1–1.15, 18.5, 18.6_
 
-- [-] 6. Define AppSync GraphQL schema
+- [x] 6. Define AppSync GraphQL schema
   - Create `amplify/data/resource.ts` with all types from design.md: `Node`, `Edge`, `Proof`, `ValidationQueueItem`, `CVDocument`, `CVSection`, `CVEntry`, `CVVersion`, `ProviderConfig`, `UserProviderToken`, `OfferDiagnosticResult`
   - Add `@auth(rules: [{ allow: owner, ownerField: "ownerId" }])` to every model
   - Define mutations: `createProof`, `confirmEntity`, `rejectEntity`, `createEdge`, `deleteNode`, `connectGitHub`, `exportCV`, `runDiagnostic`, `saveVersion`, `deleteVersion`
@@ -72,14 +72,14 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Export `data` from `amplify/backend.ts`
   - _Requirements: 10.1–10.6, 16.1, 16.3_
 
-- [ ] 7. Configure DynamoDB single-table and GSIs
+- [-] 7. Configure DynamoDB single-table and GSIs
   - Add custom CDK overrides in `amplify/backend.ts` to:
     - Set table name to `SiraMain` and billing mode to `PAY_PER_REQUEST`
     - Add GSI-1: `GSI1PK` (hash) + `GSI1SK` (range), projection `ALL`
   - Write a DynamoDB access-pattern comment block documenting all 12 access patterns from design.md
   - _Requirements: 10.1, 17.4_
 
-- [ ] 8. Configure S3 bucket and presigned URL helper
+- [-] 8. Configure S3 bucket and presigned URL helper
   - Edit `amplify/storage/resource.ts` to define bucket `sira-uploads` with:
     - `BlockPublicAccess: true` for all four settings
     - Allowed paths: `proofs/{entity_id}/*`, `exports/{entity_id}/*`, `pdfs/{entity_id}/*`
@@ -87,7 +87,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Create `src/lib/s3Presign.ts` — `getPresignedUploadUrl(key, contentType)` using Amplify Storage SDK
   - _Requirements: 3.2, 16.4_
 
-- [ ] 9. Set up Zustand stores (cvStore and graphStore)
+- [x] 9. Set up Zustand stores (cvStore and graphStore)
   - Install `zustand`
   - Create `src/stores/cvStore.ts` implementing the full `CVStore` interface from design.md: `document`, `isDirty`, `activeEntryId`, `updateSection`, `reorderSections`, `reorderEntries`, `setTemplate`, `setTypography`, `setAccentColor`, `toggleATSMode`, `loadVersion`, `updateEntry`
   - Create `src/stores/graphStore.ts` implementing `GraphStore`: `nodes`, `edges`, `selectedNodeId`, `addNode`, `addEdge`, `removeNode`, `setSelected`

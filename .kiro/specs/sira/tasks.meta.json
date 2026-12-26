@@ -111,6 +111,11 @@
         "executionId": "dbe1267b-e959-4d3b-814d-275b45a813d8",
         "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
         "timestamp": 1798279258798
+      },
+      {
+        "executionId": "dbe1267b-e959-4d3b-814d-275b45a813d8",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798280239829
       }
     ],
     "7. Configure DynamoDB single-table and GSIs": [
@@ -118,6 +123,11 @@
         "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
         "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
         "timestamp": 1798263474008
+      },
+      {
+        "executionId": "dbe1267b-e959-4d3b-814d-275b45a813d8",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798280246810
       }
     ],
     "8. Configure S3 bucket and presigned URL helper": [
@@ -125,6 +135,11 @@
         "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
         "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
         "timestamp": 1798263474044
+      },
+      {
+        "executionId": "dbe1267b-e959-4d3b-814d-275b45a813d8",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798280247027
       }
     ],
     "9. Set up Zustand stores (cvStore and graphStore)": [
@@ -132,6 +147,11 @@
         "executionId": "8f2e3d9d-8000-4741-aafc-a11601e906f2",
         "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
         "timestamp": 1798263474105
+      },
+      {
+        "executionId": "dbe1267b-e959-4d3b-814d-275b45a813d8",
+        "chatSessionId": "sess_d4bbfcc4-fb9f-4733-a5b0-a8745ec3ff02",
+        "timestamp": 1798280243077
       }
     ],
     "10. Implement Markdown editor (Proof capture — markdown type)": [
