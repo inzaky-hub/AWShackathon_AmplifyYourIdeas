@@ -10,7 +10,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
 
 ## Tasks
 
-- [ ] 1. Bootstrap Amplify Gen 2 project with React + TypeScript + Vite
+- [x] 1. Bootstrap Amplify Gen 2 project with React + TypeScript + Vite
   - Run `npm create amplify@latest` to scaffold the project inside the workspace root
   - Choose React + TypeScript + Vite as the frontend template
   - Verify that `amplify/` directory, `vite.config.ts`, `tsconfig.json`, and `package.json` are generated

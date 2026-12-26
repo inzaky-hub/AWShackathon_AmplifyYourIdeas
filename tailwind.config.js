@@ -1,0 +1,57 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html","./src/**/*.{js,ts,jsx,tsx}"],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pale-milk':'#F5F5F7','ocean-blue':'#0071E3','neutral-1':'#F2F2F7','neutral-2':'#E5E5EA',
+        'ink':'#1D1D1F','muted':'#6E6E73',
+        'background':'#F5F5F7','on-background':'#1D1D1F',
+        'surface':'#FFFFFF','on-surface':'#1D1D1F',
+        'surface-container':'#F2F2F7','surface-container-low':'#F9F9FB',
+        'on-surface-variant':'#6E6E73',
+        'outline':'#E5E5EA','outline-variant':'#E5E5EA',
+        'primary':'#0071E3','on-primary':'#FFFFFF',
+        'primary-container':'#E8F2FC','on-primary-container':'#004080',
+        'secondary':'#6E6E73','on-secondary':'#FFFFFF',
+        'secondary-container':'#F2F2F7','on-secondary-container':'#1D1D1F',
+        'error':'#B91C1C','on-error':'#FFFFFF',
+        'error-container':'#FEE2E2','on-error-container':'#7F1D1D',
+        'success':'#34C759','warning':'#FF9500',
+      },
+      borderRadius: { 'sm':'6px', DEFAULT:'10px', 'md':'12px', 'lg':'16px', 'full':'9999px' },
+      spacing: {
+        'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'16px',
+        'gutter-lg':'24px','gutter-xl':'32px','section':'48px','page-margin':'24px',
+      },
+      fontFamily: {
+        'sans':['"Inter"','-apple-system','BlinkMacSystemFont','"Segoe UI"','sans-serif'],
+        'display':['"Inter"','sans-serif'],'headline':['"Inter"','sans-serif'],
+        'title':['"Inter"','sans-serif'],'body':['"Inter"','sans-serif'],
+        'label':['"Inter"','sans-serif'],'mono':['"Source Code Pro"','monospace'],
+      },
+      fontSize: {
+        'display-lg':['36px',{lineHeight:'44px',letterSpacing:'-0.75px',fontWeight:'700'}],
+        'headline-lg':['24px',{lineHeight:'32px',letterSpacing:'-0.4px',fontWeight:'600'}],
+        'headline-md':['18px',{lineHeight:'26px',letterSpacing:'-0.2px',fontWeight:'600'}],
+        'title-md':['15px',{lineHeight:'22px',letterSpacing:'-0.1px',fontWeight:'600'}],
+        'body-lg':['15px',{lineHeight:'24px',fontWeight:'400'}],
+        'body-md':['14px',{lineHeight:'21px',fontWeight:'400'}],
+        'body-sm':['13px',{lineHeight:'18px',fontWeight:'400'}],
+        'label-lg':['14px',{lineHeight:'20px',fontWeight:'500'}],
+        'label-md':['12px',{lineHeight:'16px',letterSpacing:'0.1px',fontWeight:'500'}],
+        'label-sm':['12px',{lineHeight:'14px',letterSpacing:'0.4px',fontWeight:'600'}],
+        'mono-sm':['12px',{lineHeight:'16px',fontWeight:'500'}],
+      },
+      boxShadow: { 'card':'0 1px 3px rgba(0,0,0,0.08)','card-md':'0 2px 8px rgba(0,0,0,0.10)' },
+      transitionDuration: { 'state-change':'120ms','surface-enter':'220ms','surface-exit':'150ms' },
+      transitionTimingFunction: {
+        'state-change':'ease-out',
+        'surface-enter':'cubic-bezier(0.2,0,0,1)',
+        'surface-exit':'cubic-bezier(0.3,0,1,1)',
+      },
+    },
+  },
+  plugins: [],
+}
