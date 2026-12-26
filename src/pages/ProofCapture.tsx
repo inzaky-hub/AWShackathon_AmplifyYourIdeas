@@ -2,6 +2,7 @@
 import { MarkdownEditor } from '../components/capture/MarkdownEditor'
 import { PhotoUpload } from '../components/capture/PhotoUpload'
 import { ManualEntryForm } from '../components/capture/ManualEntryForm'
+import { ZipUpload } from '../components/capture/ZipUpload'
 
 type CaptureTab = 'markdown' | 'photo' | 'manual' | 'zip'
 
@@ -96,16 +97,7 @@ export function ProofCapture() {
               <h2 className="font-title text-title-md text-on-surface">Importer un export IA</h2>
               <p className="font-body text-body-sm text-on-surface-variant mt-1">Telechargez votre export ChatGPT ou Claude (fichier .zip). Vos conversations de travail seront analysees.</p>
             </div>
-            <div className="border-2 border-dashed border-outline rounded-lg p-8 flex flex-col items-center gap-3 text-center">
-              <span className="material-symbols-outlined text-[40px] text-on-surface-variant" aria-hidden="true">folder_zip</span>
-              <p className="font-body text-body-md text-on-surface">Export ChatGPT ou Claude</p>
-              <p className="font-label text-label-md text-on-surface-variant">Fichier .zip — max 50 Mo</p>
-              <button type="button" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity">
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
-                Choisir un fichier
-              </button>
-              <p className="font-body text-body-sm text-on-surface-variant">Implementer dans la tache 23</p>
-            </div>
+            <ZipUpload />
           </div>
         )}
       </div>
