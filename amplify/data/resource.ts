@@ -1,5 +1,6 @@
 ﻿import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 import { confirmEntityFn } from '../functions/confirm-entity/resource';
+import { offerDiagnosticFn } from '../functions/offer-diagnostic/resource';
 
 const schema = a.schema({
 
@@ -81,6 +82,17 @@ const schema = a.schema({
     .returns(a.ref('GraphNode'))
     .authorization(allow => [allow.authenticated()])
     .handler(a.handler.function(confirmEntityFn)),
+
+  /**
+   * runDiagnostic — matches offer keywords against the user's Knowledge Graph.
+   * Returns an OfferDiagnostic record with proven/to_confirm/missing status per keyword.
+   */
+  runDiagnostic: a
+    .mutation()
+    .arguments({ offerText: a.string().required() })
+    .returns(a.ref('OfferDiagnostic'))
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(offerDiagnosticFn)),
 
   // ── Provider Config (admin-managed) ─────────────────────────────
   ProviderConfig: a.model({

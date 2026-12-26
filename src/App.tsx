@@ -7,6 +7,7 @@ import { Dashboard } from './pages/Dashboard'
 import { ProofCapture } from './pages/ProofCapture'
 import { ValidationQueue } from './pages/ValidationQueue'
 import { GraphView } from './pages/GraphView'
+import { OfferDiagnostic } from './pages/OfferDiagnostic'
 import { SignIn } from './pages/auth/SignIn'
 import { SignUp } from './pages/auth/SignUp'
 import { VerifyEmail } from './pages/auth/VerifyEmail'
@@ -55,7 +56,7 @@ const router = createBrowserRouter([
   { path: '/queue',    element: <AuthGuard><Shell path="/queue"><ValidationQueue /></Shell></AuthGuard> },
   { path: '/graph',    element: <AuthGuard><Shell path="/graph"><GraphView /></Shell></AuthGuard> },
   { path: '/skills',   element: <AuthGuard><Shell path="/skills"><PlaceholderPage title="Mes competences" /></Shell></AuthGuard> },
-  { path: '/diagnostic', element: <AuthGuard><Shell path="/diagnostic"><PlaceholderPage title="Diagnostic d offre" /></Shell></AuthGuard> },
+  { path: '/diagnostic', element: <AuthGuard><Shell path="/diagnostic"><OfferDiagnostic /></Shell></AuthGuard> },
   { path: '/cv',       element: <AuthGuard><Shell path="/cv"><PlaceholderPage title="Editeur CV" /></Shell></AuthGuard> },
   { path: '/settings', element: <AuthGuard><Shell path="/settings"><PlaceholderPage title="Parametres" /></Shell></AuthGuard> },
   { path: '/admin',    element: <AuthGuard><Shell path="/admin"><PlaceholderPage title="Administration" /></Shell></AuthGuard> },

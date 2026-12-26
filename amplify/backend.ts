@@ -2,6 +2,8 @@
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { storage } from './storage/resource';
+import { zipParserFn } from './functions/zip-parser/resource';
+import { offerDiagnosticFn } from './functions/offer-diagnostic/resource';
 
 /**
  * Sira backend — eu-central-1 (Frankfurt)
@@ -18,4 +20,10 @@ export const backend = defineBackend({
   auth,
   data,
   storage,
+  offerDiagnosticFn,
+  zipParserFn,
 });
+
+// Grant zip-parser access to relevant resources
+backend.zipParserFn.resources.lambda.addEnvironment('TABLE_NAME', 'SiraMain');
+backend.zipParserFn.resources.lambda.addEnvironment('EXTRACTION_ENGINE_FN', 'extraction-engine');
