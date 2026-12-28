@@ -69,8 +69,8 @@ async function pollTextract(jobId: string): Promise<string> {
     const result = await textract.send(new GetDocumentTextDetectionCommand({ JobId: jobId }));
     if (result.JobStatus === "SUCCEEDED") {
       const lines = (result.Blocks ?? [])
-        .filter(b => b.BlockType === "LINE" && b.Text)
-        .map(b => b.Text!)
+        .filter((b): b is NonNullable<typeof b> & { BlockType: string; Text: string } => b.BlockType === "LINE" && !!b.Text)
+        .map(b => b.Text)
         .join("\n");
       return lines;
     }

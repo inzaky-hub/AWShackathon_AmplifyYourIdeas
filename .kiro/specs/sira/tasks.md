@@ -158,7 +158,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Create `src/pages/ValidationQueue.tsx` — lists all `EntityCard`s, subscribe to `onValidationQueueUpdate` via Amplify API real-time
   - _Requirements: 9.1–9.7_
 
-- [ ] 16. Implement confirmEntity AppSync resolver (transaction)
+- [x] 16. Implement confirmEntity AppSync resolver (transaction)
   - Write JS pipeline resolver for `confirmEntity` mutation in `amplify/data/resource.ts`:
     - Stage 1: authorize (`context.identity.sub == item.ownerId`)
     - Stage 2: `TransactWriteItems`: (1) delete VQ item, (2) put NODE record, (3) conditionally put EDGE record if edge data supplied
@@ -167,7 +167,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - After successful `confirmEntity`, fire `onNodeAdded` subscription
   - _Requirements: 9.2, 10.4–10.5_
 
-- [-] 17. Implement D3 Graph Visualizer
+- [x] 17. Implement D3 Graph Visualizer
   - Install `d3` and `@types/d3`
   - Create `src/components/graph/GraphVisualizer.tsx`:
     - `useRef` canvas; mount D3 force simulation (`forceLink`, `forceManyBody`, `forceCenter`) in `useEffect`
@@ -180,27 +180,27 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Wrap in `ErrorBoundary` (design.md error handling)
   - _Requirements: 11.1–11.6_
 
-- [ ] 18. Implement Graph list-view fallback
+- [x] 18. Implement Graph list-view fallback
   - Create `src/components/graph/GraphListView.tsx`:
     - Renders all Nodes and Edges as an accessible `<table>` with `<thead>`, `<th scope="col">`, `<td>`
     - Columns: ID, Type, Label, Edge count
     - Add "List view" toggle button above `GraphVisualizer`; toggling swaps between canvas and table
   - _Requirements: 18.7_
 
-- [ ] 19. Implement Node detail panel
+- [x] 19. Implement Node detail panel
   - Create `src/components/graph/NodeDetailPanel.tsx` shown in `RightPanel` when `graphStore.selectedNodeId` is set:
     - Display label, type badge, `createdAt`, `confirmedAt`
     - List all first-degree edges grouped by edge label
     - Show linked Proof count with link to proof list
   - _Requirements: 11.3_
 
-- [ ] 20. Implement Provider interface and ProviderRegistry
+- [x] 20. Implement Provider interface and ProviderRegistry
   - Create `src/lib/providers/ProviderInterface.ts` exporting the `Provider` interface from design.md (`authenticate`, `fetchData`, `parse`)
   - Create `amplify/functions/github-provider/providers/ProviderRegistry.ts` implementing singleton `ProviderRegistry` with `register`, `getActive`, `getForUser`
   - Implement auto-discovery: the registry `import`s all `*.provider.ts` files in the `providers/` directory at module load time (Node.js `fs.readdirSync` at cold start)
   - _Requirements: 7.1–7.2, 7.8_
 
-- [ ] 21. Implement GitHub OAuth flow (Lambda + frontend)
+- [x] 21. Implement GitHub OAuth flow (Lambda + frontend)
   - Create `amplify/functions/github-provider/handler.ts`:
     - Accept `GitHubProviderEvent` (`code`, `ownerId`, `csrfState`)
     - Exchange code for access token via `POST https://github.com/login/oauth/access_token`
@@ -213,7 +213,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Add GitHub OAuth redirect URI to Amplify environment config
   - _Requirements: 4.1–4.8_
 
-- [ ] 22. Implement Admin panel (provider toggle UI)
+- [x] 22. Implement Admin panel (provider toggle UI)
   - Create `src/pages/Admin.tsx` — lists all providers from `listProviders` query:
     - Display name, mode badge (api/scraper), state toggle (active/inactive)
     - Toggling calls `updateProviderState` mutation; change takes effect within 5 seconds (Requirement 7.3)
@@ -222,7 +222,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Gate route `/admin` with an admin role check (Cognito group `admins`)
   - _Requirements: 7.3–7.7_
 
-- [ ] 23. Implement ZIP upload UI and S3 upload
+- [x] 23. Implement ZIP upload UI and S3 upload
   - Create `src/components/capture/ZipUpload.tsx`:
     - Accept `.zip` files; reject > 50 MB before S3 upload with message from Requirement 5.6
     - Upload to `exports/{userId}/{timestamp}.zip` via presigned PUT URL
@@ -230,7 +230,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Display in-app notification "Export processed — X entities found" on completion (Requirement 5.7)
   - _Requirements: 5.1, 5.6–5.7_
 
-- [ ] 24. Implement ZIP parser Lambda
+- [x] 24. Implement ZIP parser Lambda
   - Create `amplify/functions/zip-parser/handler.ts`:
     - Triggered by S3 `ObjectCreated` under `exports/`
     - Decompress ZIP using Node.js `yauzl` or `adm-zip`
@@ -240,7 +240,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Pass concatenated text to extraction engine Lambda via invoke
   - _Requirements: 5.2–5.5_
 
-- [ ] 25. Implement Offer Diagnostic Lambda
+- [x] 25. Implement Offer Diagnostic Lambda
   - Create `amplify/functions/offer-diagnostic/handler.ts`:
     - Accept `{ offerText, ownerId }`
     - Validate 1–5,000 character length (Requirement 12.1)
@@ -254,7 +254,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Complete within 10 seconds for ≤ 5,000 chars against ≤ 10,000 nodes (Requirement 12.5)
   - _Requirements: 12.1–12.5_
 
-- [ ] 26. Implement Offer Diagnostic UI
+- [x] 26. Implement Offer Diagnostic UI
   - Create `src/components/diagnostic/OfferInput.tsx`:
     - Paste textarea with 5,000-character limit and character counter
     - Validate empty graph state (Requirement 12.7) — show guard message
@@ -266,7 +266,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - "Create Targeted CV" button emits `onCreateTargetedCV(diagnosticId)` (links to Requirement 13.17)
   - _Requirements: 12.3–12.7_
 
-- [ ] 27. Implement CVDocument data model and cvStore actions
+- [x] 27. Implement CVDocument data model and cvStore actions
   - Ensure `src/stores/cvStore.ts` has the full set of actions needed by the editor:
     - `addSection(type: SectionType)` — inserts at bottom, opens immediately (Requirement 13.9)
     - `removeSection(sectionId)`, `toggleSectionVisibility(sectionId)` (Requirement 13.10)
@@ -278,7 +278,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Persist document to AppSync on every change (debounced 2s) via `updateCVDocument` mutation
   - _Requirements: 13.4–13.5, 13.9–13.17_
 
-- [ ] 28. Build SectionTree component
+- [x] 28. Build SectionTree component
   - Create `src/components/cv/SectionTree.tsx`:
     - Renders list of `SectionItem` components, each containing list of `EntryItem` components
     - `SectionItem`: section heading (editable inline), visibility toggle eye icon, delete button, drag handle
@@ -288,7 +288,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Keyboard: Alt+Arrow Up / Alt+Arrow Down on focused item dispatches reorder actions (Requirement 18.8)
   - _Requirements: 13.5, 13.8–13.12, 18.8_
 
-- [ ] 29. Build CVPreview with react-pdf/renderer
+- [x] 29. Build CVPreview with react-pdf/renderer
   - Install `@react-pdf/renderer`
   - Create `src/components/cv/CVPreview.tsx`:
     - Renders `<PDFViewer>` at A4 width (595pt) inside a `ResizeObserver`-aware container
@@ -298,7 +298,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Register Inter, Lato, Merriweather TTF via `Font.register` for client-side embedding (design.md PDF generation)
   - _Requirements: 13.1–13.2, 15.1–15.3_
 
-- [ ] 30. Implement Minimal CV template
+- [x] 30. Implement Minimal CV template
   - Create `src/components/cv/templates/MinimalTemplate.tsx` satisfying `CVTemplateProps` interface from design.md:
     - Single-column layout
     - Plain typography, no icons
@@ -306,7 +306,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Escape Markdown-sensitive chars (`*`, `_`, `[`, `]`, `#`, `` ` ``) in all user-supplied field values before inserting into rendered output (Requirement 15.4)
   - _Requirements: 13.3, 15.1–15.4_
 
-- [ ] 31. Implement Modern CV template
+- [x] 31. Implement Modern CV template
   - Create `src/components/cv/templates/ModernTemplate.tsx`:
     - Two-column layout (personal + summary left, sections right)
     - Section icons from Material Symbols Outlined
@@ -315,14 +315,14 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Escape Markdown-sensitive chars in all user-supplied values (Requirement 15.4)
   - _Requirements: 13.3, 15.4_
 
-- [ ] 32. Implement Compact CV template
+- [x] 32. Implement Compact CV template
   - Create `src/components/cv/templates/CompactTemplate.tsx`:
     - Dense single-column layout optimized for one-page CVs
     - Reduced padding/margins vs Minimal
     - Escape Markdown-sensitive chars in all user-supplied values (Requirement 15.4)
   - _Requirements: 13.3, 15.4_
 
-- [ ] 33. Implement inline click-to-edit in CVPreview
+- [x] 33. Implement inline click-to-edit in CVPreview
   - In `CVPreview.tsx`, intercept clicks on text elements and fire `onClickEntry(entryId, fieldName)`
   - In `CVEditor.tsx`, receive the event and set `activeEntryId` + `activeField` in local state
   - Scroll `SectionTree` to the matching `EntryEditor` and open it
@@ -330,7 +330,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Preview re-renders within 300ms budget (Requirement 13.1–13.2)
   - _Requirements: 13.2, 13.11_
 
-- [ ] 34. Implement @dnd-kit drag-and-drop for sections and entries
+- [x] 34. Implement @dnd-kit drag-and-drop for sections and entries
   - Install `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
   - Wrap `SectionTree` in `<DndContext>` and `<SortableContext>`
   - Each `SectionItem` and `EntryItem` uses `useSortable`
@@ -339,7 +339,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Preview update within 200ms (Requirement 13.5)
   - _Requirements: 13.5, 18.8_
 
-- [ ] 35. Implement CVToolbar (typography, color, ATS toggle, export)
+- [x] 35. Implement CVToolbar (typography, color, ATS toggle, export)
   - Create `src/components/cv/CVToolbar.tsx`:
     - **TemplateSelector**: 3-button group (Minimal / Modern / Compact); on click dispatch `setTemplate(id)`, apply within 500ms (Requirement 13.4)
     - **Typography controls**: `<select>` for font family (Inter, Lato, Merriweather), range slider 10–14pt, `<select>` for line spacing compact/normal/relaxed (Requirement 13.6)
@@ -348,7 +348,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **ExportPDFButton**: triggers export flow (task 36)
   - _Requirements: 13.4, 13.6, 13.7, 13.15_
 
-- [ ] 36. Implement CV PDF export (client-side + ATS Lambda fallback)
+- [x] 36. Implement CV PDF export (client-side + ATS Lambda fallback)
   - **Client-side path** (non-ATS mode):
     - In `CVToolbar`, on "Export PDF" click: call `pdf(document)` from `@react-pdf/renderer` → `Blob`
     - `URL.createObjectURL(blob)` → programmatic `<a download>` click
@@ -364,7 +364,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Both paths complete within 15 seconds (Requirement 17.3)
   - _Requirements: 13.16, 15.1–15.5, 17.3_
 
-- [ ] 37. Implement "Populate from graph" and Proof badge/strength
+- [x] 37. Implement "Populate from graph" and Proof badge/strength
   - **Populate from graph** (`SectionTree` button per section):
     - Query `listNodes(type)` matching section type
     - Show selectable list modal; on confirm call `cvStore.populateFromGraph`
@@ -378,7 +378,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Red: no proof linked (Requirement 13.14)
   - _Requirements: 13.12–13.14_
 
-- [ ] 38. Implement "Targeted CV" mode
+- [x] 38. Implement "Targeted CV" mode
   - In `CVEditor.tsx`, show "Targeted CV" button when `listDiagnosticResults` returns ≥ 1 result (Requirement 13.17)
   - On click: show modal to select a diagnostic result
   - On selection: call `cvStore.loadDiagnosticResult(diagnosticId)`:
@@ -387,7 +387,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - Preserve any manually added entries (do not replace them)
   - _Requirements: 13.17_
 
-- [ ] 39. Implement CV Version management
+- [x] 39. Implement CV Version management
   - Create `src/components/cv/CVVersionDrawer.tsx` (shown in `RightPanel`):
     - List all saved CV_Versions with name, `createdAt` (formatted "DD MMM YYYY"), optional notes (Requirement 14.2)
     - "Save version" button: prompt for name (max 60 chars) + optional notes → `saveVersion` mutation (Requirement 14.1)
@@ -397,7 +397,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Enforce 20-version limit: show message from Requirement 14.6 when limit reached
   - _Requirements: 14.1–14.6_
 
-- [ ] 40. Implement Settings screen
+- [x] 40. Implement Settings screen
   - Create `src/pages/Settings.tsx`:
     - **GitHub section**: show connected / disconnected status; "Connect GitHub" button (initiates OAuth flow); "Disconnect" button calls `disconnectGitHub` mutation (Requirement 4.6)
     - **Provider slots**: show LinkedIn and Credyl as "Coming soon" (Requirement 7.7)
@@ -405,7 +405,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Account deletion**: "Delete account" button → confirmation modal; on confirm call `deleteAccount` mutation (Requirement 16.6)
   - _Requirements: 3.9, 4.6, 7.7, 16.6_
 
-- [ ] 41. Implement KMS token encryption in Lambda
+- [x] 41. Implement KMS token encryption in Lambda
   - In `amplify/functions/github-provider/handler.ts`, add:
     - `KMS.encrypt({ KeyId: process.env.CMK_ARN, Plaintext: Buffer.from(token) })` → `CiphertextBlob`
     - Base64-encode `CiphertextBlob` → store as `encryptedToken`
@@ -414,7 +414,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Set `CMK_ARN` as a Lambda environment variable via `amplify/backend.ts`
   - _Requirements: 4.3, 16.2_
 
-- [ ] 42. Implement CloudWatch auth event logging
+- [x] 42. Implement CloudWatch auth event logging
   - Create Cognito post-authentication Lambda trigger `amplify/functions/auth-logger/handler.ts`:
     - Emit structured JSON: `{ eventType, userId: event.userName, timestamp, success }`
     - Never log email, password, session tokens, or OAuth tokens
@@ -422,7 +422,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Set CloudWatch log group retention to 90 days via CDK override in `amplify/backend.ts`
   - _Requirements: 16.5_
 
-- [ ] 43. Implement account deletion (cascade)
+- [x] 43. Implement account deletion (cascade)
   - Create `amplify/functions/account-deletion/handler.ts`:
     - Query all DynamoDB items where `PK = USER#<sub>` or `ownerId = <sub>`
     - Batch delete all DynamoDB records
@@ -432,20 +432,20 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Wire to `deleteAccount` AppSync mutation resolver (Lambda invoke)
   - _Requirements: 16.6_
 
-- [ ] 44. Checkpoint — verify core backend and auth
+- [x] 44. Checkpoint — verify core backend and auth
   - Ensure all tests pass, ask the user if questions arise.
   - Confirm Amplify sandbox deploys without errors
   - Manually smoke-test: sign up, verify email, sign in, sign out, reset password
 
-- [ ] 45. Set up fast-check and Vitest for property-based tests
+- [x] 45. Set up fast-check and Vitest for property-based tests
   - Install `vitest`, `@vitest/coverage-v8`, `fast-check`
   - Configure `vitest.config.ts` with `environment: 'node'` and `coverage.include: ['src/lib/**', 'src/stores/**']`
   - Create `src/lib/__tests__/`, `src/stores/__tests__/`, `src/models/__tests__/`, `src/resolvers/__tests__/` directories
   - Add `test` script to `package.json`: `vitest --run`
   - _Requirements: Testing Strategy (design.md)_
 
-- [ ] 46. Write PBT-1: Entity Extraction Idempotence
-  - [ ] 46.1 Implement property test for extraction idempotence
+- [x] 46. Write PBT-1: Entity Extraction Idempotence
+  - [x] 46.1 Implement property test for extraction idempotence
     - File: `src/lib/__tests__/extractionEngine.property.test.ts`
     - Use `fc.string()` as the arbitrary; run with `numRuns: 100`
     - Assert `extract(text)` deep-equals `extract(text)` (independent calls, no shared state)
@@ -453,24 +453,24 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 8.1, 8.3**
   - _Requirements: 8.1, 8.3_
 
-- [ ] 47. Write PBT-2: Confidence Score Bounds
-  - [ ] 47.1 Implement property test for confidence score invariant
+- [x] 47. Write PBT-2: Confidence Score Bounds
+  - [x] 47.1 Implement property test for confidence score invariant
     - File: `src/lib/__tests__/extractionEngine.property.test.ts`
     - Use `fc.string()`; for every entity in `extract(text)`, assert `0.0 <= entity.confidence <= 1.0`
     - **Property 2: Confidence Score Invariant**
     - **Validates: Requirements 8.4**
   - _Requirements: 8.4_
 
-- [ ] 48. Write PBT-3: Technology Deduplication Normalization
-  - [ ] 48.1 Implement property test for dedup normalization invariant
+- [x] 48. Write PBT-3: Technology Deduplication Normalization
+  - [x] 48.1 Implement property test for dedup normalization invariant
     - File: `src/lib/__tests__/extractionEngine.property.test.ts`
     - Use `fc.string()`; extract tech entities; assert `count(distinct(lowercase(value))) == count(tech entities)`
     - **Property 3: Technology Deduplication Normalization**
     - **Validates: Requirements 8.5**
   - _Requirements: 8.5_
 
-- [ ] 49. Write PBT-4: CV Serialization Round-Trip
-  - [ ] 49.1 Implement property test for CV round-trip completeness
+- [x] 49. Write PBT-4: CV Serialization Round-Trip
+  - [x] 49.1 Implement property test for CV round-trip completeness
     - File: `src/lib/__tests__/cvSerializer.property.test.ts`
     - Install `pdf-parse` for in-process PDF text extraction
     - Generate arbitrary `CVDocument` with `fc.record` with ≥ 1 visible section
@@ -480,8 +480,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 15.1, 15.2, 15.3, 13.16**
   - _Requirements: 15.1–15.3, 13.16_
 
-- [ ] 50. Write PBT-5: Markdown Character Escaping Safety
-  - [ ] 50.1 Implement property test for Markdown escaping safety
+- [x] 50. Write PBT-5: Markdown Character Escaping Safety
+  - [x] 50.1 Implement property test for Markdown escaping safety
     - File: `src/lib/__tests__/cvSerializer.property.test.ts`
     - Use `fc.string()` biased toward Markdown-special chars (`*`, `_`, `[`, `]`, `#`, `` ` ``)
     - Escape the string via the CV serializer escape function; parse with `marked` or `remark`
@@ -490,8 +490,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 15.4**
   - _Requirements: 15.4_
 
-- [ ] 51. Write PBT-6: Knowledge Graph Edge Reference Integrity
-  - [ ] 51.1 Implement property test for edge integrity invariant
+- [x] 51. Write PBT-6: Knowledge Graph Edge Reference Integrity
+  - [x] 51.1 Implement property test for edge integrity invariant
     - File: `src/models/__tests__/graph.property.test.ts`
     - Build an in-memory graph model; generate arbitrary sequences of `addNode`, `addEdge`, `deleteNode` with `fc.array(fc.oneof(...))`
     - After each operation assert: every edge's `sourceNodeId` and `targetNodeId` exist in the node set
@@ -499,8 +499,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 10.4, 10.5**
   - _Requirements: 10.4–10.5_
 
-- [ ] 52. Write PBT-7: Validation Queue Non-Bypass
-  - [ ] 52.1 Implement property test for VQ non-bypass invariant
+- [x] 52. Write PBT-7: Validation Queue Non-Bypass
+  - [x] 52.1 Implement property test for VQ non-bypass invariant
     - File: `src/models/__tests__/graph.property.test.ts`
     - Model: `confirmedIds: Set<string>`, `graphNodes: Set<string>`
     - Generate arbitrary event sequences: `extractEntity(id)`, `confirmEntity(id)`, `rejectEntity(id)`
@@ -509,8 +509,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 9.7**
   - _Requirements: 9.7_
 
-- [ ] 53. Write PBT-8: Offer Diagnostic Classification Completeness
-  - [ ] 53.1 Implement property test for diagnostic partition invariant
+- [x] 53. Write PBT-8: Offer Diagnostic Classification Completeness
+  - [x] 53.1 Implement property test for diagnostic partition invariant
     - File: `src/lib/__tests__/offerDiagnostic.property.test.ts`
     - Generate arbitrary offer text and graph state using `fc.record`
     - For every keyword in `extract(offerText)`, assert exactly one of `proven`, `to-confirm`, `missing` is true (mutually exclusive, exhaustive)
@@ -518,8 +518,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 12.3**
   - _Requirements: 12.3_
 
-- [ ] 54. Write PBT-9: Date Range Ordering Invariant
-  - [ ] 54.1 Implement property test for date ordering invariant
+- [x] 54. Write PBT-9: Date Range Ordering Invariant
+  - [x] 54.1 Implement property test for date ordering invariant
     - File: `src/lib/__tests__/dateValidation.property.test.ts`
     - Use `fc.date()` for start and end; assert `validate(start, end)` returns accepted iff `start <= end`
     - Assert same-day entries (`start == end`) are always accepted
@@ -527,8 +527,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 6.4**
   - _Requirements: 6.4_
 
-- [ ] 55. Write PBT-10: User Data Isolation
-  - [ ] 55.1 Implement property test for data isolation invariant
+- [x] 55. Write PBT-10: User Data Isolation
+  - [x] 55.1 Implement property test for data isolation invariant
     - File: `src/resolvers/__tests__/dataIsolation.property.test.ts`
     - Mock AppSync resolver context with two distinct `identity.sub` values via `fc.record`
     - For each query type (`getNode`, `getRelatedNodes`, `listProofs`, `listCVVersions`), assert no item in User A's response has `ownerId == userB.sub`
@@ -536,8 +536,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 16.1, 16.3**
   - _Requirements: 16.1, 16.3_
 
-- [ ] 56. Write PBT-11: CV Template Switch Content Preservation
-  - [ ] 56.1 Implement property test for template switch invariant
+- [x] 56. Write PBT-11: CV Template Switch Content Preservation
+  - [x] 56.1 Implement property test for template switch invariant
     - File: `src/stores/__tests__/cvStore.property.test.ts`
     - Generate arbitrary `CVDocument` state and two template IDs using `fc.constantFrom('minimal','modern','compact')`
     - Apply `setTemplate(T2)`; assert sections, entries, field values, section order, and visibility flags are identical before and after
@@ -545,8 +545,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 13.4**
   - _Requirements: 13.4_
 
-- [ ] 57. Write PBT-12: Section Reorder Permutation Invariant
-  - [ ] 57.1 Implement property test for reorder permutation invariant
+- [x] 57. Write PBT-12: Section Reorder Permutation Invariant
+  - [x] 57.1 Implement property test for reorder permutation invariant
     - File: `src/stores/__tests__/cvStore.property.test.ts`
     - Generate arbitrary `CVDocument` and arbitrary sequence of `reorderSections` / `reorderEntries` operations
     - Assert `multiset(sections_after) == multiset(sections_before)` and same for entries within sections
@@ -554,8 +554,8 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 13.5**
   - _Requirements: 13.5_
 
-- [ ] 58. Write PBT-13: PDF Export Section Completeness
-  - [ ] 58.1 Implement property test for PDF export section completeness
+- [x] 58. Write PBT-13: PDF Export Section Completeness
+  - [x] 58.1 Implement property test for PDF export section completeness
     - File: `src/lib/__tests__/cvSerializer.property.test.ts`
     - Generate arbitrary `CVDocument` with ≥ 1 visible section
     - Render PDF in-process, extract text via `pdf-parse`
@@ -564,7 +564,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - **Validates: Requirements 13.16**
   - _Requirements: 13.16_
 
-- [ ] 59. Implement empty states for all screens
+- [x] 59. Implement empty states for all screens
   - Add empty-state components for each page when there is no data:
     - Dashboard: "No proofs yet — start by capturing your first note"
     - ValidationQueue: "All caught up — no entities to review"
@@ -574,32 +574,32 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
     - DiagnosticReport: (covered by Requirement 12.7 guard)
   - _Requirements: 12.7_
 
-- [ ] 60. Implement loading states and skeleton screens
+- [x] 60. Implement loading states and skeleton screens
   - Create `src/components/ui/Skeleton.tsx` — animated gray placeholder blocks
   - Apply skeletons to: ProofGrid, ValidationQueue list, GraphView (spinner overlay), CVVersionDrawer list
   - Show skeleton during AppSync query pending states using `loading` flag from Amplify API
   - _Requirements: 17.1_
 
-- [ ] 61. Implement React Error Boundaries
+- [x] 61. Implement React Error Boundaries
   - Create `src/components/ui/ErrorBoundary.tsx` with "Something went wrong" fallback and "Reload page" button
   - Wrap each top-level page component in `ErrorBoundary`
   - Add a second `ErrorBoundary` specifically around `GraphVisualizer` (D3 outside React reconciler)
   - _Requirements: Error Handling (design.md)_
 
-- [ ] 62. Implement WCAG 2.1 AA audit and fixes
+- [x] 62. Implement WCAG 2.1 AA audit and fixes
   - Install `axe-core` and `@axe-core/react` as devDependencies
   - Run axe in development mode on every page render; fix all violations with `impact: critical` or `impact: serious`
   - Verify: all images have `alt`, all form inputs have `<label>`, all interactive elements have visible focus ring (2px `#0071E3` outline), all error messages use `aria-describedby`
   - Verify color contrast: `#0071E3` on `#F5F5F7` passes AA large text; body text `#1D1D1F` on `#F5F5F7` passes AA
   - _Requirements: 18.1, 18.5, 18.6_
 
-- [ ] 63. Implement responsive layout (mobile sidebar collapse)
+- [x] 63. Implement responsive layout (mobile sidebar collapse)
   - In `AppShell.tsx`, add a hamburger button visible at `md` breakpoint and below
   - On mobile: sidebar overlays as a drawer (`position: fixed`, `z-50`); `RightPanel` hidden by default
   - Ensure all forms and tables remain usable at 375px viewport width
   - _Requirements: 18.3_
 
-- [ ] 64. Configure Amplify CI/CD pipeline (GitHub → auto-deploy)
+- [x] 64. Configure Amplify CI/CD pipeline (GitHub → auto-deploy)
   - Push repository to a public GitHub repo (Requirement 19.3)
   - Connect Amplify Hosting to the GitHub repository via the Amplify console
   - Set the build command to `npm run build` and output directory to `dist`
@@ -608,7 +608,7 @@ Each task targets at most 2 hours of focused coding work. Tasks within the same 
   - Verify the app is reachable via HTTPS at the Amplify-generated URL (Requirement 19.1)
   - _Requirements: 19.1–19.3_
 
-- [ ] 65. Final checkpoint — ensure all tests pass, deploy, and validate
+- [x] 65. Final checkpoint — ensure all tests pass, deploy, and validate
   - Run `vitest --run` and confirm all PBT and unit tests pass
   - Deploy to Amplify Hosting; verify HTTPS URL accessible (Requirement 19.1)
   - Confirm free-tier budget: check DynamoDB is PAY_PER_REQUEST, Lambda has no reserved concurrency, Textract quota tracking is active

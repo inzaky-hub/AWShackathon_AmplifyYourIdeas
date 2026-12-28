@@ -1,7 +1,11 @@
-﻿import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+﻿import { a, defineData } from '@aws-amplify/backend';
 import { confirmEntityFn } from '../functions/confirm-entity/resource';
 import { offerDiagnosticFn } from '../functions/offer-diagnostic/resource';
 import { githubProviderFn } from '../functions/github-provider/resource';
+import { cvGeneratorFn } from '../functions/cv-generator/resource';
+import { accountDeletionFn } from '../functions/account-deletion/resource';
+import { aiKeyManagerFn } from '../functions/ai-key-manager/resource';
+import { promoteUserFn }       from '../functions/promote-user/resource';
 
 const schema = a.schema({
 
@@ -117,13 +121,89 @@ const schema = a.schema({
     .authorization(allow => [allow.authenticated()])
     .handler(a.handler.function(githubProviderFn)),
 
+  /**
+   * exportCV — renders an ATS-safe PDF via Puppeteer and returns a 15-min
+   * presigned S3 GET URL.  Used only when ATS mode is active; non-ATS export
+   * is performed client-side by @react-pdf/renderer.
+   */
+  exportCV: a
+    .mutation()
+    .arguments({
+      documentJson: a.string().required(), // JSON-serialised CVDocument
+      exportDate:   a.string().required(), // ISO 8601 date e.g. "2025-01-15"
+      lastName:     a.string().required(),
+    })
+    .returns(a.string())                   // presigned URL
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(cvGeneratorFn)),
+
+  /**
+   * deleteAccount — permanently deletes all data for the calling user:
+   *   DynamoDB records (PK-based + GSI1 owner scan), S3 objects under
+   *   proofs/<sub>/, exports/<sub>/, pdfs/<sub>/, and the Cognito user.
+   * ownerId is passed explicitly from the client so the resolver can
+   * forward it; the Lambda verifies it matches identity.sub.
+   * Requirement 16.6: completes within 30 seconds.
+   */
+  deleteAccount: a
+    .mutation()
+    .arguments({ ownerId: a.string().required() })
+    .returns(a.boolean())
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(accountDeletionFn)),
+
+  /**
+   * saveAIProviderKey — chiffre et stocke la clé API IA fournie par l'utilisateur (KMS + DynamoDB).
+   * Retourne uniquement une référence opaque (jamais la clé en clair).
+   */
+  saveAIProviderKey: a
+    .mutation()
+    .arguments({
+      providerId: a.string().required(),
+      apiKey:     a.string(),
+      baseUrl:    a.string(),
+      model:      a.string(),
+      enabled:    a.boolean(),
+    })
+    .returns(a.string())
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(aiKeyManagerFn)),
+
+  /**
+   * deleteAIProviderKey — supprime la clé API IA chiffrée d'un provider pour l'utilisateur courant.
+   */
+  deleteAIProviderKey: a
+    .mutation()
+    .arguments({
+      providerId: a.string().required(),
+    })
+    .returns(a.boolean())
+    .authorization(allow => [allow.authenticated()])
+    .handler(a.handler.function(aiKeyManagerFn)),
+
+
+  /**
+   * promoteUserToAdmin — ajoute un utilisateur au groupe Cognito "Admin".
+   * Réservé aux membres du groupe Admin.
+   */
+  promoteUserToAdmin: a
+    .mutation()
+    .arguments({ email: a.string().required() })
+    .returns(a.boolean())
+    .authorization(allow => [allow.group('Admin')])
+    .handler(a.handler.function(promoteUserFn)),
+
   // ── Provider Config (admin-managed) ─────────────────────────────
   ProviderConfig: a.model({
     providerId:   a.string().required(),
     displayName:  a.string().required(),
     state:        a.enum(['active', 'inactive']),
+    enabled:      a.boolean().default(false),
     mode:         a.enum(['api', 'scraper']),
-  }).authorization(allow => [allow.authenticated()]),
+    apiKeyRef:    a.string(),
+    baseUrl:      a.string(),
+    model:        a.string(),
+  }).authorization(allow => [allow.group('Admin')]),
 
 });
 

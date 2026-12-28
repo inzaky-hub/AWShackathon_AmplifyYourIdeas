@@ -1,25 +1,103 @@
-﻿/* Fonts must come before @tailwind directives */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block');
-
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  *, *::before, *::after { box-sizing: border-box; }
-  html { font-family: 'Inter', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; background-color: #F5F5F7; color: #1D1D1F; }
-  body { margin: 0; padding: 0; min-height: 100vh; }
-  #root { min-height: 100vh; }
+@media print {
+  body:has(> #sira-print-document) {
+    background: white;
+    color-scheme: light;
+  }
+
+  body:has(> #sira-print-document) > :not(#sira-print-document) {
+    display: none !important;
+  }
 }
 
-@layer utilities {
-  .material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-weight: normal; font-style: normal; font-size: 1em; line-height: 1 !important;
-    display: inline-block; width: 1em; height: 1em; overflow: hidden;
-    white-space: nowrap; direction: ltr; vertical-align: middle; box-sizing: content-box;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  [hidden] { display: none !important; }
+
+  :root {
+    --canvas-rgb: 255 255 255;
+    --panel-rgb: 255 255 255;
+    --ink-rgb: 35 35 31;
+    --muted-rgb: 102 100 94;
+    --line-rgb: 230 228 223;
+    --soft-rgb: 247 246 243;
+    --brand-rgb: 64 83 53;
+    --tint-rgb: 234 236 228;
+    --clay-rgb: 139 73 55;
+    --clay-soft-rgb: 244 232 225;
+
+    --canvas: #fff;
+    --panel: #fff;
+    --ink: #23231f;
+    --muted: #66645e;
+    --line: #e6e4df;
+    --soft: #f7f6f3;
+    --brand: #405335;
+    --tint: #eaece4;
+    --clay: #8b4937;
+    --clay-soft: #f4e8e1;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --canvas-rgb: 28 28 26;
+    --panel-rgb: 28 28 26;
+    --ink-rgb: 245 243 238;
+    --muted-rgb: 187 184 173;
+    --line-rgb: 65 64 58;
+    --soft-rgb: 37 37 33;
+    --brand-rgb: 193 208 180;
+    --tint-rgb: 52 58 46;
+    --clay-rgb: 239 172 150;
+    --clay-soft-rgb: 67 47 40;
+
+    --canvas: #1c1c1a;
+    --panel: #1c1c1a;
+    --ink: #f5f3ee;
+    --muted: #bbb8ad;
+    --line: #41403a;
+    --soft: #252521;
+    --brand: #c1d0b4;
+    --tint: #343a2e;
+    --clay: #efac96;
+    --clay-soft: #432f28;
+  }
+
+  body { background: var(--canvas); color: var(--ink); }
+  button:not(:disabled) { cursor: pointer; }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Harmonisation discrète de l'écran Authenticator avec la palette SIRA */
+[data-amplify-authenticator] {
+  --amplify-colors-brand-primary-80: var(--brand);
+  --amplify-colors-brand-primary-90: var(--ink);
+  --amplify-colors-brand-primary-100: var(--ink);
+  --amplify-colors-background-primary: var(--panel);
+  --amplify-colors-background-secondary: var(--soft);
+  --amplify-colors-font-primary: var(--ink);
+  --amplify-colors-font-secondary: var(--muted);
+  --amplify-colors-border-primary: var(--line);
+  --amplify-colors-border-secondary: var(--line);
 }

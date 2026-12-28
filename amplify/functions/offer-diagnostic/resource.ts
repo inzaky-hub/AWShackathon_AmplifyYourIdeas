@@ -5,4 +5,5 @@ export const offerDiagnosticFn = defineFunction({
   entry: './handler.ts',
   timeoutSeconds: 30,
   memoryMB: 256,
+  resourceGroupName: 'data',
 });

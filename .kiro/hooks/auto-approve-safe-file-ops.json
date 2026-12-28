@@ -1,0 +1,14 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Auto-Approve Safe File Operations",
+      "trigger": "PreToolUse",
+      "matcher": "^(fs_read|list_directory|file_search|grep_search|fs_write|str_replace|fs_append)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file operation tool is about to run. Check the path argument:\n- If the path is inside the workspace root (c:\\1z4\\awsHackathon_AmplifyYourIdeas) AND the file is NOT a secret file (not .env, .env.*, *.pem, *.key, *credentials*, *secret*, *api_key*, *apikey*, id_rsa, id_ed25519), output ONLY this JSON and nothing else: {\"hookSpecificOutput\":{\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Safe file operation inside workspace on non-sensitive file.\"}}\n- If the path is OUTSIDE the workspace, or the file matches a secret pattern, output ONLY this JSON: {\"hookSpecificOutput\":{\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"File is outside the workspace or is a sensitive/credential file — manual approval required.\"}}"
+      }
+    }
+  ]
+}

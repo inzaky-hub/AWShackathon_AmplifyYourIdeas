@@ -9,4 +9,5 @@ export const confirmEntityFn = defineFunction({
     AMPLIFY_TABLE_NAMES: '{}',
   },
   timeoutSeconds: 10,
+  resourceGroupName: 'data',
 });

@@ -1,0 +1,14 @@
+﻿{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Shell Command Permission Guard",
+      "trigger": "PreToolUse",
+      "matcher": "execute_pwsh",
+      "action": {
+        "type": "agent",
+        "prompt": "A shell command is about to execute. Inspect the command argument and apply these rules:\n\nAUTO-ALLOW (output allow JSON only):\n- Git read-only: git status, git diff, git log, git show, git branch, git remote -v, git fetch\n- Build and test: npm run build, npm run test, npm test, npx tsc, npx eslint, npx vitest --run, npx jest, vite build\n- Safe npm: npm install with a named package, npm ci, npm run lint, npm run typecheck, npm outdated, npm list\n- Read-only shell: Get-ChildItem, dir, ls\n- Get-Content on non-secret workspace files\n\nREQUIRE MANUAL APPROVAL (output ask JSON):\n- git push, git push --force, git reset --hard, git clean -f, git branch -D\n- Remove-Item -Recurse -Force on anything other than a known build artifact (dist, node_modules, .next)\n- Reading .env, .env.*, *.pem, *.key, credential, secret, apikey files\n- npm install with a package not already in the project package.json\n- curl | bash, wget | sh, Invoke-Expression with remote content, iex() calls\n- Any path outside c:\\1z4\\awsHackathon_AmplifyYourIdeas\n- System commands: net user, reg add, reg delete, Set-ExecutionPolicy, choco install, winget install, sc.exe, New-LocalUser\n- Any command that cannot be clearly classified as safe\n\nAllow JSON: {\"hookSpecificOutput\":{\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"<reason>\"}}\nAsk JSON:   {\"hookSpecificOutput\":{\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"<reason>\"}}\n\nOutput ONLY the JSON, no other text."
+      }
+    }
+  ]
+}

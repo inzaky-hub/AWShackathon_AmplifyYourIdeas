@@ -1,25 +1,15 @@
-﻿import React from 'react'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.tsx'
+import { Amplify } from 'aws-amplify'
+import '@aws-amplify/ui-react/styles.css'
+import outputs from '../amplify_outputs.json'
+import App from './App'
 import './index.css'
 
-async function bootstrap() {
-  try {
-    const { Amplify } = await import('aws-amplify')
-    const response = await fetch('/amplify_outputs.json')
-    if (response.ok) {
-      const outputs = await response.json()
-      Amplify.configure(outputs)
-    }
-  } catch {
-    console.info('Amplify not configured. Run: npx ampx sandbox, then copy amplify_outputs.json to public/')
-  }
+Amplify.configure(outputs)
 
-  ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-  )
-}
-
-bootstrap()
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)

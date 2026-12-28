@@ -9,5 +9,8 @@ export const githubProviderFn = defineFunction({
     // Set these in Amplify sandbox via: npx ampx sandbox secret set GITHUB_CLIENT_SECRET
     GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID ?? '',
     GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET ?? '',
+    // CMK_ARN is injected by backend.ts after the KMS key is created
+    CMK_ARN: process.env.CMK_ARN ?? '',
   },
+  resourceGroupName: 'data',
 });

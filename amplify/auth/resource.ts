@@ -1,15 +1,15 @@
 ﻿import { defineAuth } from '@aws-amplify/backend';
+import { authLoggerFn }      from '../functions/auth-logger/resource';
+import { adminBootstrapFn }  from '../functions/admin-bootstrap/resource';
 
 export const auth = defineAuth({
   loginWith: { email: true },
-  multifactor: { mode: 'OPTIONAL', totp: false },
+  multifactor: { mode: 'OPTIONAL', totp: true },
   userAttributes: { email: { required: true, mutable: true } },
-  passwordPolicy: {
-    minLength: 8,
-    requireLowercase: true,
-    requireUppercase: true,
-    requireNumbers: true,
-    requireSymbols: false,
-  },
   accountRecovery: 'EMAIL_ONLY',
+  groups: ['Admin'],
+  triggers: {
+    postAuthentication: authLoggerFn,
+    postConfirmation:   adminBootstrapFn,
+  },
 });
