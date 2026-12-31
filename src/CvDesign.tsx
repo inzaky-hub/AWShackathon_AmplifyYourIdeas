@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Check, Columns2, Download, LayoutPanelTop, Rows3, Upload } from 'lucide-react'
 import { arrayMove } from '@dnd-kit/sortable'
 import Button from './Button'
-import { accents, designOf, getSectionTitle, templateDesign, templates, updateSection, useDocuments, type AccentPart, type CvDesign, type DocumentRecord, type SectionSettings } from './documents'
-import { exportPreset, readPreset } from './documentImport'
+import { accents, designOf, getSectionTitle, templateDesign, templates, updateSection, useDocuments, type AccentPart, type CvDesign, type DocumentRecord, type SectionSettings } from '@client/documents'
+import { exportPreset, readPreset } from '@core/documentImport'
 
 const field = 'min-h-11 w-full rounded-md border border-line bg-panel px-3 py-2 text-sm'
 const tabs = ['Disposition', 'Document', 'Modèles', 'Tailles', 'Espacement', 'Entrées', 'Titres', 'Polices', 'Couleurs', 'En-tête', 'Photo', 'Liens', 'Pied de page', 'Sections'] as const

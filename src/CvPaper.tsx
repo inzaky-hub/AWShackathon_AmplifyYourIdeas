@@ -1,6 +1,6 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpRight, Award, BriefcaseBusiness, FileText, Folder, Globe, GraduationCap, HeartHandshake, Link2, Mail, MapPin, Phone, Trophy, UserRound, UsersRound, Zap } from 'lucide-react'
-import { designOf, getSectionTitle, itemPeriod, safeLink, visibleSections, type AccentPart, type DocumentRecord, type Font, type SectionId } from './documents'
+import { designOf, getSectionTitle, itemPeriod, safeLink, visibleSections, type AccentPart, type DocumentRecord, type Font, type SectionId } from '@client/documents'
 
 const sectionIcons = {
   profil: UserRound, Expérience: BriefcaseBusiness, formation: GraduationCap, Compétence: Zap, Projet: Folder, certifications: Award, langues: Globe, Réalisation: Trophy, engagement: HeartHandshake, references: UsersRound,

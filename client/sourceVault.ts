@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { client, DATA_NOT_CONFIGURED_MESSAGE, formatAmplifyError, isDataConfigured } from './lib/amplifyClient'
 import { isSocialStub } from './lib/socialStubs'
-import type { AIProviderId } from './lib/ai'
+import type { AIProviderId } from '@core/ai'
 
 export const providers = [
   { id: 'bedrock', name: 'Amazon Bedrock', group: 'ai-runtime', color: '#232f3e' },

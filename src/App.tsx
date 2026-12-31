@@ -6,14 +6,14 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronR
 import { Cell, Pie, PieChart } from 'recharts'
 import Button from './Button'
 import AdminPage from './AdminPage'
-import { kinds, useCareer, type Entry, type Kind } from './career'
+import { kinds, useCareer, type Entry, type Kind } from '@client/career'
 import { ApplicationTracker, DocumentEditor, DocumentsLibrary } from './DocumentStudio'
 import { DemoAccount, InterfaceKit, JourneyPage, MemoryPage, OfferPage, Onboarding, SkillsPage, WorkspaceSettings } from './MemoryPages'
-import { skillRows, useCopy, useMemory } from './memory'
-import { useDocuments } from './documents'
-import { useSourceVault } from './sourceVault'
-import { DATA_NOT_CONFIGURED_MESSAGE, isAuthConfigured, isDataConfigured } from './lib/amplifyClient'
-import { useAdminStatus } from './lib/adminAuth'
+import { skillRows, useCopy, useMemory } from '@client/memory'
+import { useDocuments } from '@client/documents'
+import { useSourceVault } from '@client/sourceVault'
+import { DATA_NOT_CONFIGURED_MESSAGE, isAuthConfigured, isDataConfigured } from '@client/lib/amplifyClient'
+import { useAdminStatus } from '@client/lib/adminAuth'
 
 const nav = [
   { title: 'Notes & Mémoire', url: '/' },

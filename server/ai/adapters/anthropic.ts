@@ -1,4 +1,5 @@
-import { DEFAULT_ANTHROPIC_MODEL, DEFAULT_TIMEOUT_MS, type AIGenerateOptions, type AIProviderAdapter } from '../types'
+import { DEFAULT_ANTHROPIC_MODEL } from '../../../core/ai'
+import { DEFAULT_TIMEOUT_MS, type AIGenerateOptions, type AIProviderAdapter } from '../types'
 
 export interface AnthropicAdapterConfig {
   apiKey: string

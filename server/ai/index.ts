@@ -1,7 +1,8 @@
 import { createAnthropicAdapter } from './adapters/anthropic'
 import { createBedrockAdapter } from './adapters/bedrock'
 import { createOpenAICompatibleAdapter } from './adapters/openaiCompatible'
-import type { AIGenerateOptions, AIGenerateResult, AIProviderAdapter, AIProviderConfig } from './types'
+import type { AIProviderConfig } from '../../core/ai'
+import type { AIGenerateOptions, AIGenerateResult, AIProviderAdapter } from './types'
 
 export * from './types'
 export { createBedrockAdapter } from './adapters/bedrock'

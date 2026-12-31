@@ -1,4 +1,5 @@
-import { DEFAULT_BEDROCK_MODEL, type AIGenerateOptions, type AIProviderAdapter } from '../types'
+import { DEFAULT_BEDROCK_MODEL } from '../../../core/ai'
+import { type AIGenerateOptions, type AIProviderAdapter } from '../types'
 
 export interface BedrockAdapterConfig {
   region?: string

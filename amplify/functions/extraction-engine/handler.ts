@@ -3,7 +3,7 @@ import { marshall } from "@aws-sdk/util-dynamodb";
 import { nanoid } from "nanoid";
 import TECH_DICT_RAW from "./keywords/technology.json";
 import SKILL_DICT_RAW from "./keywords/skill.json";
-import { extractJsonFromAIResponse, generateWithFallback } from "../../../src/lib/ai";
+import { extractJsonFromAIResponse, generateWithFallback } from "../../../server/ai";
 import { loadUserAIConfig } from "../_shared/aiKeyLoader";
 
 const TECH_DICT = TECH_DICT_RAW as Record<string, { canonical: string }>;

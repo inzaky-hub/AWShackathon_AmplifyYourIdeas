@@ -1,4 +1,4 @@
-import { defaultDesign, designOf, docBase, newId, templates, type CvDesign, type CvPreset, type DocumentRecord, type SectionId } from './documents'
+import { defaultDesign, designOf, docBase, newId, templates, type CvDesign, type CvPreset, type DocumentRecord, type SectionId } from '@client/documents'
 
 const headingLabels: Record<string, SectionId> = {
   profil: 'profil', profile: 'profil', summary: 'profil', 'resume professionnel': 'profil', 'professional summary': 'profil', 'a propos': 'profil',

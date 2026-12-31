@@ -1,7 +1,7 @@
 import { DynamoDBClient, GetItemCommand } from '@aws-sdk/client-dynamodb';
 import { KMSClient, DecryptCommand } from '@aws-sdk/client-kms';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
-import type { AIProviderConfig, AIProviderId } from '../../../src/lib/ai';
+import type { AIProviderConfig, AIProviderId } from '../../../core/ai';
 
 const REGION = process.env.AWS_REGION ?? 'eu-central-1';
 const TABLE_NAME = process.env.TABLE_NAME ?? 'SiraMain';
