@@ -7,12 +7,15 @@ export const templates = [
   { id: 'editorial', name: 'Éditorial', description: 'En-tête centré · style magazine' },
   { id: 'atelier', name: 'Atelier', description: 'Deux colonnes · repères visuels' },
   { id: 'ligne', name: 'Ligne claire', description: 'En-tête contrasté · compact' },
+  { id: 'folio', name: 'Folio', description: 'Style classique · sections mixtes et compactes' },
 ] as const
 export const accents = [
   { name: 'Charbon', value: '#282923' },
   { name: 'Olive', value: '#48573b' },
   { name: 'Ardoise', value: '#34546b' },
   { name: 'Terre cuite', value: '#8b4937' },
+  { name: 'Pétrole', value: '#28616a' },
+  { name: 'Prune', value: '#67415c' },
 ]
 export type Template = typeof templates[number]['id']
 export type DocType = 'resume' | 'letter'
@@ -52,15 +55,41 @@ export const defaultDesign: CvDesign = {
   align: 'left', details: 'inline', separator: 'dot', iconStyle: 'plain', photoShow: true, photoGray: false, photoPlace: 'right', photoSize: 'M', photoShape: 'circle',
   underline: false, linkColor: 'inherit', linkIcon: 'none', footerPage: false, footerEmail: false, footerName: false,
 }
-export const templateDesign = (template: Template): Partial<CvDesign> => ({
-  layout: template === 'atelier' ? 'mixed' : 'one',
-  header: 'top',
-  align: template === 'editorial' ? 'center' : 'left',
-  heading: template === 'editorial' ? 'double' : 'line',
-  bodyFont: template === 'editorial' ? 'serif' : 'sans',
-  colorArea: template === 'ligne' ? 'header' : 'none',
-  spacing: template === 'ligne' ? 10 : 15,
-})
+export const templateDesign = (template: Template): Partial<CvDesign> =>
+  template === 'folio'
+    ? {
+        layout: 'mixed',
+        header: 'top',
+        width: 50,
+        bodyFont: 'classic',
+        size: 14,
+        nameSize: 32,
+        roleSize: 17,
+        headingSize: 14,
+        entrySize: 14,
+        leading: 1.15,
+        spacing: 11,
+        marginX: 10,
+        marginY: 10,
+        heading: 'double',
+        uppercase: true,
+        icons: 'outline',
+        separator: 'icons',
+        entryLayout: 'columns',
+        subtitle: 'inline',
+        linkColor: 'accent',
+        accentParts: ['rules', 'contact', 'marks'],
+        photoSize: 'XL',
+      }
+    : {
+        layout: template === 'atelier' ? 'mixed' : 'one',
+        header: 'top',
+        align: template === 'editorial' ? 'center' : 'left',
+        heading: template === 'editorial' ? 'double' : 'line',
+        bodyFont: template === 'editorial' ? 'serif' : 'sans',
+        colorArea: template === 'ligne' ? 'header' : 'none',
+        spacing: template === 'ligne' ? 10 : 15,
+      }
 export const designOf = (doc: DocumentRecord): CvDesign => ({ ...defaultDesign, bodyFont: doc.style.font, ...templateDesign(doc.style.template), ...doc.design })
 export type Item = { id: string; title: string; context: string; period: string; text: string; proof: boolean; visible: boolean; kind: SectionId; place?: string; from?: string; to?: string; current?: boolean; url?: string }
 export type DocumentRecord = {
