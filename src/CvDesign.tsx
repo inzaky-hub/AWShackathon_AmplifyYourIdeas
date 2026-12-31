@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Check, Columns2, Download, LayoutPanelTop, Rows3, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Columns2, Download, FileText, LayoutPanelTop, Rows3, Upload } from 'lucide-react'
 import { arrayMove } from '@dnd-kit/sortable'
 import Button from './Button'
 import { accents, designOf, getSectionTitle, templateDesign, templates, updateSection, useDocuments, type AccentPart, type CvDesign, type DocumentRecord, type SectionSettings } from '@client/documents'
@@ -10,7 +10,7 @@ const tabs = ['Disposition', 'Document', 'Modèles', 'Tailles', 'Espacement', 'E
 type Category = typeof tabs[number]
 const sectionId = (category: Category) => `cv-design-${tabs.indexOf(category)}`
 function DesignSection({ title, children }: { title: Category; children: ReactNode }) {
-  return <section id={sectionId(title)} tabIndex={-1} aria-label={title} className="scroll-mt-28 space-y-4 rounded-lg border border-line bg-panel p-3 sm:p-4"><h2 className="font-display text-[26px] leading-tight">{title}</h2>{children}</section>
+  return <section id={sectionId(title)} tabIndex={-1} aria-label={title} className="scroll-mt-28 space-y-4 rounded-xl border border-line bg-panel p-3 sm:p-4"><h2 className="border-b border-line pb-2 font-display text-[26px] leading-tight text-brand">{title}</h2>{children}</section>
 }
 const fonts = [['sans', 'Inter'], ['serif', 'Newsreader'], ['classic', 'Georgia'], ['mono', 'Monospace']] as const
 const targets: [AccentPart, string][] = [['name', 'Nom'], ['role', 'Poste'], ['headings', 'Titres de section'], ['rules', 'Filets'], ['contact', 'Icônes de contact'], ['dates', 'Dates'], ['entry', 'Intitulés'], ['subtitle', 'Sous-titres'], ['links', 'Icônes de lien'], ['marks', 'Puces et bordures']]
@@ -25,7 +25,7 @@ function Choices({ label, value, options, change }: { label: string; value: stri
 
 function Range({ label, value, min, max, step = 1, unit = '', change }: { label: string; value: number; min: number; max: number; step?: number; unit?: string; change: (value: number) => void }) {
   const stepTo = (direction: number) => change(Math.min(max, Math.max(min, Math.round((value + direction * step) * 100) / 100)))
-  return <div><label className="block text-sm font-medium"><span className="flex justify-between gap-2">{label}<span className="text-muted tabular-nums">{value}{unit}</span></span><input className="mt-1 block h-11 w-full accent-brand" type="range" min={min} max={max} step={step} value={value} onChange={(e) => change(Number(e.target.value))} /></label><div className="flex justify-end gap-1"><Button variant="outline" className="w-11 px-0" aria-label={`Réduire : ${label}`} disabled={value <= min} onClick={() => stepTo(-1)}>−</Button><Button variant="outline" className="w-11 px-0" aria-label={`Augmenter : ${label}`} disabled={value >= max} onClick={() => stepTo(1)}>+</Button></div></div>
+  return <div><div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-medium"><span>{label}</span><span className="rounded-md bg-tint px-2 py-0.5 text-brand tabular-nums">{value}{unit}</span></div><div className="mt-1 flex items-center gap-1.5"><input aria-label={label} className="h-11 min-w-0 flex-1 accent-brand" type="range" min={min} max={max} step={step} value={value} onChange={(e) => change(Number(e.target.value))} /><Button variant="outline" className="w-11 px-0" aria-label={`Réduire : ${label}`} disabled={value <= min} onClick={() => stepTo(-1)}>−</Button><Button variant="outline" className="w-11 px-0" aria-label={`Augmenter : ${label}`} disabled={value >= max} onClick={() => stepTo(1)}>+</Button></div></div>
 }
 
 export function Toggle({ label, checked, change }: { label: string; checked: boolean; change: (value: boolean) => void }) {
@@ -104,7 +104,7 @@ export function CvDesignPanel({ doc, patch }: { doc: DocumentRecord; patch: (val
         <Select label="Format du papier" value={doc.style.paper} options={[['A4', 'A4'], ['letter', 'US Letter']]} change={(paper) => patch({ style: { ...doc.style, paper: paper as DocumentRecord['style']['paper'] } })} />
       </DesignSection>
       <DesignSection title="Modèles">
-        <div className="grid grid-cols-2 gap-2">{templates.map(({ id, name, description }) => <button key={id} aria-pressed={doc.style.template === id} className={`min-h-20 rounded-lg border p-2 text-left text-sm ${doc.style.template === id ? 'border-brand bg-tint' : 'border-line hover:bg-soft'}`} onClick={() => patch({ style: { ...doc.style, template: id }, design: { ...templateDesign(id) } })}><span className="block font-semibold">{name}</span><span className="block text-muted">{description}</span></button>)}</div>
+        <div className="grid grid-cols-2 gap-2">{templates.map(({ id, name, description }) => <button key={id} aria-pressed={doc.style.template === id} className={`min-w-0 rounded-lg border p-2 text-left text-sm ${doc.style.template === id ? 'border-brand bg-tint text-brand' : 'border-line hover:bg-soft'}`} onClick={() => patch({ style: { ...doc.style, template: id }, design: { ...templateDesign(id) } })}><span className={`mb-1.5 flex items-center justify-between gap-1 ${id === 'atelier' ? 'text-clay' : 'text-brand'}`}>{id === 'atelier' ? <LayoutPanelTop size={19} /> : <FileText size={19} />}{doc.style.template === id && <Check size={15} />}</span><span className="block font-semibold">{name}</span><span className="block text-muted">{description}</span></button>)}</div>
         {presets.length > 0 && <Select label="Appliquer un modèle enregistré" value="" options={[['', 'Choisir un modèle'], ...presets.map(({ id, name }) => [id, name] as const)]} change={(id) => { const preset = presets.find((item) => item.id === id); if (preset) patch({ style: preset.style, design: preset.design, backgroundImage: preset.backgroundImage }) }} />}
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (presetName.trim()) { savePreset(doc, presetName.trim()); setNotice('Modèle ajouté à ta liste.'); setPresetName('') } }}><label className="block text-sm font-medium">Nom du nouveau modèle<input className={`${field} mt-1.5`} value={presetName} onChange={(e) => setPresetName(e.target.value)} /></label><Button type="submit" variant="outline" disabled={!presetName.trim()}>Enregistrer ce style</Button></form>
         <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => fileInput.current?.click()}><Upload size={16} /> Importer un modèle</Button><Button variant="ghost" onClick={() => exportPreset(doc)}><Download size={16} /> Exporter le style</Button></div>

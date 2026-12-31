@@ -1,18 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createBrowserRouter, Link, Navigate, NavLink, Outlet, RouterProvider, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { Authenticator, useAuthenticator } from '@aws-amplify/ui-react'
-import { fetchUserAttributes } from 'aws-amplify/auth'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, Clock3, FolderKanban, Layers3, LogOut, Menu, Network, Plus, Search, Settings, ShieldCheck, Trophy, X, Zap } from 'lucide-react'
+import { Authenticator } from '@aws-amplify/ui-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, Clock3, FolderKanban, GitFork, Layers3, Menu, Moon, Network, Plus, Search, Settings, ShieldCheck, Sun, Trophy, X, Zap } from 'lucide-react'
 import { Cell, Pie, PieChart } from 'recharts'
+import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation } from 'd3'
 import Button from './Button'
 import AdminPage from './AdminPage'
 import { kinds, useCareer, type Entry, type Kind } from '@client/career'
 import { ApplicationTracker, DocumentEditor, DocumentsLibrary } from './DocumentStudio'
 import { DemoAccount, InterfaceKit, JourneyPage, MemoryPage, OfferPage, Onboarding, SkillsPage, WorkspaceSettings } from './MemoryPages'
 import { skillRows, useCopy, useMemory } from '@client/memory'
-import { useDocuments } from '@client/documents'
-import { useSourceVault } from '@client/sourceVault'
-import { DATA_NOT_CONFIGURED_MESSAGE, isAuthConfigured, isDataConfigured } from '@client/lib/amplifyClient'
 import { useAdminStatus } from '@client/lib/adminAuth'
 
 const nav = [
@@ -73,67 +70,17 @@ function Layout() {
   const [mode, setMode] = useState<'search' | 'help' | null>(null)
   const [query, setQuery] = useState('')
   const [mobile, setMobile] = useState(false)
-  const [accessDenied, setAccessDenied] = useState(false)
-  const adminStatus = useAdminStatus()
-  const { dark, entries, name, email, save, remove, configure } = useCareer()
-  const { notes, reviews, graphNodes, locale } = useMemory()
-  const { signOut, user } = useAuthenticator((ctx) => [ctx.user])
-  const hydrateCareer = useCareer((s) => s.hydrate)
-  const hydrateMemory = useMemory((s) => s.hydrate)
-  const hydrateDocs = useDocuments((s) => s.hydrate)
-  const hydrateSources = useSourceVault((s) => s.hydrate)
+  const { dark, entries, name, save, remove } = useCareer()
+  const { notes, reviews, locale } = useMemory()
   const t = useCopy()
-
-  const displayName = name || email.split('@')[0] || user?.signInDetails?.loginId?.split('@')[0] || 'Utilisateur'
   const navTitle = (item: typeof nav[number]) => t(item.title, englishNav[nav.indexOf(item)])
   const selectedEntry = entries.find((entry) => entry.id === selected)
-  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase() || 'U'
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const currentItem = nav.find(({ url }) => url === pathname || (url !== '/' && pathname.startsWith(`${url}/`)))
   const current = currentItem ? navTitle(currentItem) : t('Base de carrière', 'Career library')
-
-  useEffect(() => {
-    let active = true
-    const init = async () => {
-      if (isAuthConfigured) {
-        try {
-          const attrs = await fetchUserAttributes()
-          if (!active) return
-          const resolvedEmail = attrs.email || user?.signInDetails?.loginId || ''
-          const resolvedName = attrs.name || attrs.given_name || resolvedEmail.split('@')[0] || ''
-          configure({
-            userId: attrs.sub || user?.userId || '',
-            email: resolvedEmail,
-            ...(resolvedName && !useCareer.getState().name ? { name: resolvedName } : {}),
-          })
-        } catch {
-          const fallbackEmail = user?.signInDetails?.loginId || ''
-          if (active && fallbackEmail) {
-            configure({ userId: user?.userId || '', email: fallbackEmail })
-          }
-        }
-      }
-      await Promise.all([hydrateCareer(), hydrateMemory(), hydrateDocs(), hydrateSources()])
-    }
-    void init()
-    return () => { active = false }
-  }, [configure, hydrateCareer, hydrateDocs, hydrateMemory, hydrateSources, user])
-
-  const handleSignOut = () => {
-    useCareer.getState().reset()
-    useMemory.getState().reset()
-    useDocuments.getState().reset()
-    signOut()
-  }
-
   useEffect(() => { document.documentElement.lang = pathname === '/' || pathname === '/parametres' || pathname === '/graphe' ? locale : 'fr' }, [locale, pathname])
-  useEffect(() => {
-    if (sessionStorage.getItem('sira-admin-access-denied') === '1') {
-      sessionStorage.removeItem('sira-admin-access-denied')
-      setAccessDenied(true)
-    }
-  }, [pathname])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
@@ -146,8 +93,8 @@ function Layout() {
   }, [])
   const results = entries.filter((entry) => `${entry.title} ${entry.context} ${entry.kind}`.toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr')))
   const noteResults = notes.filter((note) => note.state !== 'trash' && `${note.title} ${note.context} ${note.body}`.toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr')))
-  const avatar = <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-panel text-[12px] font-semibold text-ink">{initials}</span>
-  const navItem = (item: typeof nav[number]) => <NavLink key={item.url} to={item.url} end={item.url === '/'} onClick={() => setMobile(false)} className={({ isActive }) => `flex min-h-11 items-center justify-between gap-2 rounded-md px-3 text-sm transition-colors ${isActive ? 'bg-tint font-semibold text-ink' : 'text-muted hover:bg-tint hover:text-ink'}`}>{({ isActive }) => <>{navTitle(item)}{isActive && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand" />}</>}</NavLink>
+  const avatar = <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-clay-soft text-[12px] font-semibold text-clay">{initials}</span>
+  const navItem = (item: typeof nav[number]) => <NavLink key={item.url} to={item.url} end={item.url === '/'} onClick={() => setMobile(false)} className={({ isActive }) => `flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 text-sm transition-colors ${isActive ? 'border-brand/25 bg-tint font-semibold text-brand' : 'border-transparent text-muted hover:bg-tint hover:text-brand'}`}>{({ isActive }) => <>{navTitle(item)}{isActive && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand" />}</>}</NavLink>
   return <div className="min-h-screen bg-canvas text-ink">
     {mobile && <button aria-label="Fermer le menu" onClick={() => setMobile(false)} className="fixed inset-0 z-30 bg-black/35 xl:hidden" />}
     <nav aria-label="Navigation compacte" className="fixed inset-y-0 left-0 z-20 hidden w-16 flex-col items-center gap-2 border-r border-line bg-soft py-3 lg:flex xl:hidden"><Link to="/" aria-label="Accueil Sira" className="grid size-11 place-items-center font-display text-3xl text-brand">S.</Link><Button variant="ghost" aria-label="Ouvrir le menu" aria-expanded={mobile} className="w-11 px-0" onClick={() => setMobile(true)}><Menu size={19} /></Button>{[[nav[0], Layers3], [nav[5], Network], [nav[10], Zap], [nav[11], Search], [nav[6], BriefcaseBusiness], [nav[7], Settings]].map(([item, Icon]) => { const link = item as typeof nav[number]; const Glyph = Icon as typeof Menu; return <NavLink key={link.url} end={link.url === '/'} to={link.url} aria-label={link.title} title={link.title} className={({ isActive }) => `grid size-11 place-items-center rounded-md ${isActive ? 'bg-tint text-brand' : 'text-muted hover:bg-panel'}`}><Glyph size={18} /></NavLink> })}</nav>
@@ -159,37 +106,35 @@ function Layout() {
           [t('Favoris', 'Favorites'), 'favorites', notes.filter((note) => note.favorite && note.state !== 'trash').length],
           [t('Archives', 'Archive'), 'archive', notes.filter((note) => note.state === 'archive').length],
           [t('Corbeille', 'Trash'), 'trash', notes.filter((note) => note.state === 'trash').length],
-          [t('À valider', 'To review'), 'review', skillRows(notes, reviews, graphNodes).filter(({ status }) => status === 'pending').length],
+          [t('À valider', 'To review'), 'review', skillRows(notes, reviews).filter(({ status }) => status === 'pending').length],
         ].map(([title, key, count]) => <Link key={key} to={`/?view=${key}`} onClick={() => setMobile(false)} className="flex min-h-11 items-center justify-between gap-2 rounded-md px-3 text-sm text-muted hover:bg-tint hover:text-ink">{title}<span className="rounded-full bg-clay-soft px-2 py-0.5 text-xs font-semibold text-clay">{count}</span></Link>)}</div>
         <div className="border-t border-line pt-3"><h2 className={sectionLabel}>{t('Notes récentes', 'Recent notes')}</h2>{notes.filter((note) => note.state === 'active' || note.state === 'draft').slice(0, 5).map((note) => <Link key={note.id} onClick={() => setMobile(false)} to={`/?note=${note.id}`} className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-muted hover:bg-tint"><span className="size-1.5 shrink-0 rounded-full bg-brand" /><span className="truncate">{note.title}</span></Link>)}</div>
         <details className="group border-t border-line pt-2"><summary className="flex min-h-11 cursor-pointer items-center justify-between rounded-md px-3 text-sm text-muted hover:bg-tint">{t('Autres écrans', 'Other pages')}<ChevronRight size={15} className="group-open:rotate-90" /></summary>{[nav[12], ...nav.slice(1, 5), nav[8], nav[9]].map(navItem)}</details>
       </nav>
-      <div className="mt-auto pt-6">{navItem(nav[7])}{adminStatus === 'admin' && navItem(nav[13])}<button onClick={() => { setMobile(false); setMode('help') }} className="min-h-11 w-full rounded-md px-3 text-left text-sm text-muted hover:bg-tint hover:text-ink">Aide</button><button onClick={handleSignOut} className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-clay hover:bg-clay-soft"><LogOut size={15} /> {t('Déconnexion', 'Sign out')}</button><Link to="/parametres" onClick={() => setMobile(false)} className="mt-3 flex min-h-12 items-center gap-2.5 border-t border-line px-2 pt-3">{avatar}<span className="truncate text-sm font-medium">{displayName}</span></Link></div>
+      <div className="mt-auto pt-6">{navItem(nav[7])}{navItem(nav[13])}<button onClick={() => { setMobile(false); setMode('help') }} className="min-h-11 w-full rounded-md px-3 text-left text-sm text-muted hover:bg-tint hover:text-ink">Aide</button><Link to="/parametres" onClick={() => setMobile(false)} className="mt-3 flex min-h-12 items-center gap-2.5 border-t border-line px-2 pt-3">{avatar}<span className="truncate text-sm font-medium">{name}</span></Link></div>
     </aside>
     <div className="lg:ml-16 xl:ml-60">
-      <header className="flex min-h-16 items-center justify-between gap-2 border-b border-line px-4 sm:px-8 xl:px-12">
+      <header className="flex min-h-16 items-center justify-between gap-2 border-b border-line bg-panel px-4 sm:px-8 xl:px-12">
         <div className="flex min-w-0 items-center gap-2 text-sm"><Button variant="ghost" aria-label="Ouvrir le menu" aria-expanded={mobile} className="w-11 shrink-0 px-0 lg:hidden" onClick={() => setMobile(true)}><Menu size={20} /></Button><span className="truncate">{current}</span></div>
         <Button variant="ghost" onClick={() => { setQuery(''); setMode('search') }} aria-label="Rechercher" className="shrink-0 px-3"><Search size={16} strokeWidth={1.7} /><span className="hidden sm:inline">Rechercher</span></Button>
       </header>
-      {!isDataConfigured && <div role="alert" className="border-b border-line bg-clay-soft px-4 py-2 text-sm text-clay sm:px-8 xl:px-12">{DATA_NOT_CONFIGURED_MESSAGE}</div>}
-      {accessDenied && <div role="alert" className="border-b border-line bg-clay-soft px-4 py-2 text-sm text-clay sm:px-8 xl:px-12">{t('Accès refusé', 'Access denied')}</div>}
       <main className="mx-auto max-w-[1336px] px-5 py-9 sm:px-8 sm:py-12 xl:px-12"><Outlet context={{ edit, detail } satisfies AppContext} /></main>
     </div>
     {mode === 'search' && <Modal title="Rechercher dans SIRA" close={() => setMode(null)}><input autoFocus className={field} aria-label="Recherche" placeholder="Une note, un projet, une compétence…" value={query} onChange={(e) => setQuery(e.target.value)} /><div className="mt-3 max-h-72 overflow-auto">{noteResults.map((note) => <Link key={note.id} to={`/?note=${note.id}`} onClick={() => setMode(null)} className="flex min-h-12 items-center gap-3 rounded-lg p-2 text-sm hover:bg-soft"><Layers3 size={18} className="text-brand" /><span><strong className="block">{note.title}</strong><span className="text-muted">Note</span></span></Link>)}{results.map((entry) => <button key={entry.id} onClick={() => { setMode(null); detail(entry.id) }} className="flex min-h-12 w-full items-center gap-3 rounded-lg p-2 text-left text-sm hover:bg-soft"><IconTile kind={entry.kind} /><span><strong className="block">{entry.title}</strong><span className="text-muted">{entry.kind}</span></span></button>)}{!noteResults.length && !results.length && <p className="p-3 text-sm text-muted">Aucun résultat.</p>}</div></Modal>}
-    {mode === 'help' && <Modal title="Découvrir SIRA" close={() => setMode(null)}><p className="mb-4 text-sm leading-6 text-muted">Ajoutez des notes, associez-leur des preuves et confirmez vos compétences. Vos données sont enregistrées dans votre espace AWS Amplify personnel.</p><Button asChild onClick={() => setMode(null)}><Link to="/onboarding">Voir la prise en main</Link></Button></Modal>}
-    {selectedEntry && !editor && <Modal side title="Détail de carrière" close={() => detail(null)}><div className="mb-4 flex items-center gap-3"><IconTile kind={selectedEntry.kind} /><div><p className="text-sm text-muted">{selectedEntry.kind}</p><h3 className="font-bold">{selectedEntry.title}</h3></div></div><p className="text-sm font-medium">{selectedEntry.context}</p><p className="my-4 text-sm leading-6 text-muted">{selectedEntry.description || 'Aucune description.'}</p><div className="rounded-lg bg-soft p-3 text-sm"><p className="flex items-center gap-2 font-semibold"><ShieldCheck size={17} /> Preuve</p><p className="mt-1 text-muted">{selectedEntry.evidence || 'Aucune preuve associée.'}</p></div><div className="mt-6 flex flex-wrap gap-2"><Button onClick={() => edit({ entry: selectedEntry })}>Modifier</Button><Button variant="outline" onClick={() => { void remove(selectedEntry.id); detail(null) }}>Supprimer</Button></div><Button variant="ghost" className="mt-2" onClick={() => { navigate(meta[selectedEntry.kind].url); detail(null) }}>Ouvrir la collection <ArrowRight size={16} /></Button></Modal>}
+    {mode === 'help' && <Modal title="Découvrir SIRA" close={() => setMode(null)}><p className="mb-4 text-sm leading-6 text-muted">Ajoutez des notes, associez-leur des preuves et confirmez vos compétences. Vos données restent dans ce navigateur.</p><Button asChild onClick={() => setMode(null)}><Link to="/onboarding">Voir la prise en main</Link></Button></Modal>}
+    {selectedEntry && !editor && <Modal side title="Détail de carrière" close={() => detail(null)}><div className="mb-4 flex items-center gap-3"><IconTile kind={selectedEntry.kind} /><div><p className="text-sm text-muted">{selectedEntry.kind}</p><h3 className="font-bold">{selectedEntry.title}</h3></div></div><p className="text-sm font-medium">{selectedEntry.context}</p><p className="my-4 text-sm leading-6 text-muted">{selectedEntry.description || 'Aucune description.'}</p><div className="rounded-lg bg-soft p-3 text-sm"><p className="flex items-center gap-2 font-semibold"><ShieldCheck size={17} /> Preuve</p><p className="mt-1 text-muted">{selectedEntry.evidence || 'Aucune preuve associée.'}</p></div><div className="mt-6 flex flex-wrap gap-2"><Button onClick={() => edit({ entry: selectedEntry })}>Modifier</Button><Button variant="outline" onClick={() => { remove(selectedEntry.id); detail(null) }}>Supprimer</Button></div><Button variant="ghost" className="mt-2" onClick={() => { navigate(meta[selectedEntry.kind].url); detail(null) }}>Ouvrir la collection <ArrowRight size={16} /></Button></Modal>}
     {editor && <EditorDialog value={editor} close={() => edit(null)} save={save} />}
   </div>
 }
 
-function EditorDialog({ value, close, save }: { value: Editor; close: () => void; save: (entry: Entry) => Promise<void> }) {
+function EditorDialog({ value, close, save }: { value: Editor; close: () => void; save: (entry: Entry) => void }) {
   const entry = value.entry
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
     const title = String(data.get('title')).trim()
     if (!title) return
-    void save({ id: entry?.id ?? crypto.randomUUID(), kind: data.get('kind') as Kind, title, context: String(data.get('context')).trim(), description: String(data.get('description')).trim(), evidence: String(data.get('evidence')).trim(), date: Date.now() })
+    save({ id: entry?.id ?? crypto.randomUUID(), kind: data.get('kind') as Kind, title, context: String(data.get('context')).trim(), description: String(data.get('description')).trim(), evidence: String(data.get('evidence')).trim(), date: Date.now() })
     close()
   }
   return <Modal title={entry ? 'Modifier un élément' : 'Ajouter à ma carrière'} close={close}><form onSubmit={submit} className="space-y-4 text-sm font-medium">
@@ -203,9 +148,8 @@ function EditorDialog({ value, close, save }: { value: Editor; close: () => void
 }
 
 function Dashboard() {
-  const { entries, name, email, loading, error } = useCareer()
+  const { entries, name } = useCareer()
   const { edit, detail } = useActions()
-  const greeting = (name || email.split('@')[0] || 'Utilisateur').split(' ')[0]
   const withEvidence = entries.filter((entry) => entry.evidence).length
   const coverage = entries.length ? Math.round(withEvidence / entries.length * 100) : 0
   const latest = [...entries].sort((a, b) => b.date - a.date).slice(0, 4)
@@ -213,13 +157,11 @@ function Dashboard() {
   const today = new Intl.DateTimeFormat('fr', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
   return <>
     <section className="mb-10 flex flex-wrap items-end justify-between gap-5 sm:mb-14">
-      <div><p className="mb-4 text-sm text-muted first-letter:uppercase">{today}</p><h1 className="font-display text-[clamp(2.85rem,5.2vw,5.25rem)] leading-[.96] tracking-[-.042em] break-words">Bonjour, {greeting}.</h1><p className="mt-4 max-w-xl text-[15px] leading-6 text-muted">Vos expériences, projets et compétences, réunis au même endroit.</p></div>
+      <div><p className="mb-4 text-sm text-muted first-letter:uppercase">{today}</p><h1 className="font-display text-[clamp(2.85rem,5.2vw,5.25rem)] leading-[.96] tracking-[-.042em] break-words">Bonjour, {name.split(' ')[0]}.</h1><p className="mt-4 max-w-xl text-[15px] leading-6 text-muted">Vos expériences, projets et compétences, réunis au même endroit.</p></div>
       <Button onClick={() => edit({})}><Plus size={17} strokeWidth={1.7} /> Ajouter un élément</Button>
     </section>
-    {error && <p role="alert" className="mb-6 rounded-lg border border-line bg-clay-soft px-4 py-3 text-sm text-clay">{error}</p>}
-    {loading && <div aria-busy="true" aria-label="Chargement des données" className="mb-6 h-16 animate-pulse rounded-lg bg-soft" />}
     <section aria-label="Votre parcours en chiffres" className="mb-10 grid grid-cols-2 border-y border-line sm:mb-12 sm:grid-cols-4">
-      {kinds.map((kind, i) => <Link key={kind} to={meta[kind].url} className="group grid min-w-0 gap-1.5 px-3 py-4 transition-colors odd:border-r odd:border-line [&:nth-child(-n+2)]:border-b [&:nth-child(-n+2)]:border-line hover:bg-soft sm:border-l sm:border-line sm:px-5 sm:py-5 sm:first:border-l-0 sm:odd:border-r-0 sm:[&:nth-child(-n+2)]:border-b-0"><span className="flex items-center justify-between gap-1 text-sm text-muted">{nav[i + 1].title}<ArrowUpRight className="hidden shrink-0 sm:block" size={15} strokeWidth={1.5} /></span><span className="font-display text-[42px] leading-none tabular-nums">{entries.filter((entry) => entry.kind === kind).length}</span></Link>)}
+      {kinds.map((kind, i) => <Link key={kind} to={meta[kind].url} className="group grid min-w-0 gap-1.5 px-3 py-4 transition-colors odd:border-r odd:border-line nth-[-n+2]:border-b nth-[-n+2]:border-line hover:bg-soft sm:border-l sm:border-line sm:px-5 sm:py-5 sm:first:border-l-0 sm:odd:border-r-0 sm:nth-[-n+2]:border-b-0"><span className="flex items-center justify-between gap-1 text-sm text-muted">{nav[i + 1].title}<ArrowUpRight className="hidden shrink-0 sm:block" size={15} strokeWidth={1.5} /></span><span className="font-display text-[42px] leading-none tabular-nums">{entries.filter((entry) => entry.kind === kind).length}</span></Link>)}
     </section>
     <div className="grid items-start gap-9 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-12">
       <section className="min-w-0">
@@ -246,16 +188,53 @@ function Collection() {
   const { type } = useParams()
   const link = nav.find((item) => 'kind' in item && item.url === `/carriere/${type}`)
   const kind = link && 'kind' in link ? link.kind : undefined
-  const { entries, loading, error } = useCareer()
+  const { entries } = useCareer()
   const { edit, detail } = useActions()
   const [query, setQuery] = useState('')
   const [proof, setProof] = useState('all')
   const filtered = entries.filter((entry) => (!kind || kind === entry.kind) && `${entry.title} ${entry.context}`.toLowerCase().includes(query.toLowerCase().trim()) && (proof === 'all' || (proof === 'with' ? !!entry.evidence : !entry.evidence)))
   return <><PageTitle icon={<Layers3 className="text-brand" />} title={link?.title ?? 'Base de carrière'} subtitle="Organisez votre parcours et associez des preuves à vos éléments." action={<Button onClick={() => edit({ kind })}><Plus size={18} /> Ajouter un élément</Button>} />
-    {error && <p role="alert" className="mb-4 rounded-lg border border-line bg-clay-soft px-4 py-3 text-sm text-clay">{error}</p>}
     <section className={panel}><div className="flex flex-wrap items-center gap-3 border-b border-line p-4"><input className={`${field} max-w-sm`} placeholder="Filtrer par titre ou organisation…" aria-label="Filtrer la collection" value={query} onChange={(e) => setQuery(e.target.value)} /><select className={`${field} w-auto`} aria-label="Filtrer par preuve" value={proof} onChange={(e) => setProof(e.target.value)}><option value="all">Toutes les preuves</option><option value="with">Avec preuve</option><option value="without">Sans preuve</option></select><span className="ml-auto text-sm text-muted">{filtered.length} élément{filtered.length !== 1 ? 's' : ''}</span></div>
-      <div className="divide-y divide-line">{loading ? <p className="p-6 text-sm text-muted">Chargement…</p> : filtered.map((entry) => <button key={entry.id} onClick={() => detail(entry.id)} className="flex min-h-[69px] w-full items-center gap-3 px-4 py-3 text-left text-sm last:rounded-b-xl hover:bg-soft"><IconTile kind={entry.kind} /><span className="min-w-0 flex-1"><strong className="block truncate">{entry.title}</strong><span className="block truncate text-muted">{entry.kind}{entry.context && ` · ${entry.context}`}</span></span>{entry.evidence && <span className="hidden items-center gap-1 rounded-full bg-tint px-2 py-1 text-[12px] font-semibold text-brand sm:flex"><Check size={13} /> Avec preuve</span>}<ChevronRight size={16} className="shrink-0 text-muted" /></button>)}{!loading && !filtered.length && <p className="p-6 text-sm text-muted">Aucun élément ne correspond à ces filtres.</p>}</div>
+      <div className="divide-y divide-line">{filtered.map((entry) => <button key={entry.id} onClick={() => detail(entry.id)} className="flex min-h-[69px] w-full items-center gap-3 px-4 py-3 text-left text-sm last:rounded-b-xl hover:bg-soft"><IconTile kind={entry.kind} /><span className="min-w-0 flex-1"><strong className="block truncate">{entry.title}</strong><span className="block truncate text-muted">{entry.kind}{entry.context && ` · ${entry.context}`}</span></span>{entry.evidence && <span className="hidden items-center gap-1 rounded-full bg-tint px-2 py-1 text-[12px] font-semibold text-brand sm:flex"><Check size={13} /> Avec preuve</span>}<ChevronRight size={16} className="shrink-0 text-muted" /></button>)}{!filtered.length && <p className="p-6 text-sm text-muted">Aucun élément ne correspond à ces filtres.</p>}</div>
     </section></>
+}
+
+export function Graph() {
+  const { entries, name } = useCareer()
+  const [filter, setFilter] = useState<Kind | 'all'>('all')
+  const { detail } = useActions()
+  const visible = useMemo(() => entries.filter((entry) => filter === 'all' || entry.kind === filter), [entries, filter])
+  const graph = useMemo(() => {
+    const nodes: { id: string; x?: number; y?: number; fx?: number; fy?: number }[] = [{ id: 'root', x: 380, y: 220, fx: 380, fy: 220 }, ...visible.map((entry) => ({ id: entry.id }))]
+    const links = visible.map((entry, i) => {
+      const related = visible.slice(0, i).find((other) => entry.context && other.context === entry.context)
+      return { source: related?.id ?? 'root', target: entry.id }
+    })
+    forceSimulation(nodes).force('center', forceCenter(380, 220)).force('link', forceLink(links).id((node) => (node as typeof nodes[number]).id).distance(116)).force('charge', forceManyBody().strength(-220)).force('collide', forceCollide(46)).stop().tick(200)
+    const spread = Math.max(1, ...nodes.map((node) => Math.max(Math.abs((node.x ?? 380) - 380) / 280, Math.abs((node.y ?? 220) - 220) / 170)))
+    nodes.forEach((node) => {
+      node.x = 380 + ((node.x ?? 380) - 380) / spread
+      node.y = 220 + ((node.y ?? 220) - 220) / spread
+    })
+    return { nodes, links: visible.map((entry, i) => {
+      const related = visible.slice(0, i).find((other) => entry.context && other.context === entry.context)
+      return [nodes.find((node) => node.id === (related?.id ?? 'root'))!, nodes[i + 1]]
+    }) }
+  }, [visible])
+  return <><PageTitle icon={<Network className="text-brand" />} title="Graphe de carrière" subtitle="Les éléments d’une même organisation ou d’un même contexte sont reliés entre eux." />
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <section className={`${panel} overflow-hidden`}><div className="flex flex-wrap gap-2 border-b border-line p-4">{(['all', ...kinds] as const).map((kind) => <Button key={kind} variant={filter === kind ? 'default' : 'outline'} aria-pressed={filter === kind} onClick={() => setFilter(kind)}>{kind === 'all' ? 'Tout' : kind}</Button>)}</div>
+        <svg viewBox="0 0 760 440" role="img" aria-label="Carte des liens entre les éléments de carrière. Les éléments sont aussi disponibles dans la liste." className="block w-full bg-soft">{graph.links.map(([source, target]) => <line key={target.id} x1={source.x} y1={source.y} x2={target.x} y2={target.y} stroke="var(--muted)" strokeOpacity=".45" />)}{graph.nodes.map((node, i) => <g key={node.id} transform={`translate(${node.x},${node.y})`}><circle r={i ? 9 : 19} fill={i ? meta[visible[i - 1].kind].dot : 'var(--brand)'} />{i > 0 && <circle r={2} fill="white" />}<text y={i ? 26 : 37} textAnchor="middle" fill="var(--ink)" fontSize="14" fontWeight="500">{i ? (visible[i - 1].title.length > 24 ? `${visible[i - 1].title.slice(0, 23)}…` : visible[i - 1].title) : name}</text></g>)}</svg>
+      </section>
+      <section className={`${panel} p-4`}><h2 className="mb-2 flex items-center gap-2 font-bold"><GitFork size={17} className="text-brand" /> Éléments liés ({visible.length})</h2><div className="max-h-[450px] overflow-auto">{visible.map((entry) => <button key={entry.id} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-soft" onClick={() => detail(entry.id)}><span className="size-2 shrink-0 rounded-full" style={{ background: meta[entry.kind].dot }} /><span className="flex-1">{entry.title}</span><ChevronRight size={15} className="shrink-0 text-muted" /></button>)}{!visible.length && <p className="text-sm text-muted">Aucun élément pour ce filtre.</p>}</div></section>
+    </div></>
+}
+
+export function Preferences() {
+  const { name, dark, configure } = useCareer()
+  const [draft, setDraft] = useState(name)
+  const [saved, setSaved] = useState(false)
+  return <><PageTitle title="Paramètres" icon={<Settings className="text-brand" />} subtitle="Personnalisez votre espace de travail." /><section className={`${panel} max-w-2xl space-y-5 p-5`}><form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { configure({ name: draft.trim() }); setSaved(true) } }}><label className="block text-sm font-semibold">Nom affiché<input required className={`${field} mt-2`} value={draft} onChange={(e) => { setSaved(false); setDraft(e.target.value) }} /></label><Button className="mt-3" type="submit">Enregistrer</Button><span className="ml-3 text-sm text-muted" role="status">{saved ? 'Nom mis à jour.' : ''}</span></form><div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4"><p className="text-sm font-semibold">Apparence</p><Button variant="outline" aria-pressed={dark} onClick={() => configure({ dark: !dark })}>{dark ? <Sun size={17} /> : <Moon size={17} />}{dark ? 'Mode clair' : 'Mode sombre'}</Button></div></section></>
 }
 
 function NotFound() {
@@ -269,7 +248,7 @@ function AdminRoute() {
   }
   if (status !== 'admin') {
     sessionStorage.setItem('sira-admin-access-denied', '1')
-    return <Navigate to="/notes" replace />
+    return <Navigate to="/" replace />
   }
   return <AdminPage />
 }
@@ -293,28 +272,8 @@ const router = createBrowserRouter([{ path: '/', Component: Layout, children: [
   { path: 'onboarding', Component: Onboarding },
   { path: 'kit', Component: InterfaceKit },
   { path: '*', Component: NotFound },
-] }])
+] }], { future: { v7_relativeSplatPath: true } })
 
 export default function App() {
-  return (
-    <Authenticator
-      loginMechanisms={['email']}
-      components={{
-        Header() {
-          return (
-            <div className="mb-6 text-center">
-              <p className="font-display text-5xl font-medium tracking-[-.05em] text-ink">
-                Sira<span className="text-clay">.</span>
-              </p>
-              <p className="mt-2 text-sm text-muted">
-                Connectez-vous pour accéder à votre espace de carrière vérifié.
-              </p>
-            </div>
-          )
-        },
-      }}
-    >
-      <RouterProvider router={router} />
-    </Authenticator>
-  )
+  return <Authenticator><RouterProvider router={router} /></Authenticator>
 }

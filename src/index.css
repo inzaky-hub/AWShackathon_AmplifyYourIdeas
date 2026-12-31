@@ -3,6 +3,37 @@
 @tailwind components;
 @tailwind utilities;
 
+@theme inline {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Newsreader', Georgia, serif;
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-tint: var(--tint);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+}
+
+@theme {
+  --animate-sira-arrive: sira-arrive 520ms cubic-bezier(.22,1,.36,1) both;
+  --animate-sira-float: sira-float 4.5s ease-in-out both;
+  @keyframes sira-arrive {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sira-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+}
+
 @media print {
   body:has(> #sira-print-document) {
     background: white;
@@ -11,6 +42,15 @@
 
   body:has(> #sira-print-document) > :not(#sira-print-document) {
     display: none !important;
+  }
+
+  #sira-print-document {
+    display: block !important;
+    margin: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    orphans: 2;
+    widows: 2;
   }
 }
 
@@ -21,42 +61,23 @@
   }
 
   :root {
-    --canvas-rgb: 255 255 255;
-    --panel-rgb: 255 255 255;
-    --ink-rgb: 35 35 31;
-    --muted-rgb: 102 100 94;
-    --line-rgb: 230 228 223;
-    --soft-rgb: 247 246 243;
-    --brand-rgb: 64 83 53;
-    --tint-rgb: 234 236 228;
-    --clay-rgb: 139 73 55;
-    --clay-soft-rgb: 244 232 225;
-
-    --canvas: #fff;
+    --canvas: #fcfaf5;
     --panel: #fff;
     --ink: #23231f;
     --muted: #66645e;
-    --line: #e6e4df;
-    --soft: #f7f6f3;
-    --brand: #405335;
-    --tint: #eaece4;
-    --clay: #8b4937;
-    --clay-soft: #f4e8e1;
+    --line: #e3dbcd;
+    --soft: #f5eee1;
+    --brand: #354f28;
+    --action: #3e5b2f;
+    --action-hover: #2f4724;
+    --on-action: #fff;
+    --tint: #e4ebd7;
+    --clay: #8a422e;
+    --clay-soft: #f7e4d7;
   }
 
   [data-theme='dark'] {
     color-scheme: dark;
-    --canvas-rgb: 28 28 26;
-    --panel-rgb: 28 28 26;
-    --ink-rgb: 245 243 238;
-    --muted-rgb: 187 184 173;
-    --line-rgb: 65 64 58;
-    --soft-rgb: 37 37 33;
-    --brand-rgb: 193 208 180;
-    --tint-rgb: 52 58 46;
-    --clay-rgb: 239 172 150;
-    --clay-soft-rgb: 67 47 40;
-
     --canvas: #1c1c1a;
     --panel: #1c1c1a;
     --ink: #f5f3ee;
@@ -64,6 +85,9 @@
     --line: #41403a;
     --soft: #252521;
     --brand: #c1d0b4;
+    --action: #c5d7a9;
+    --action-hover: #d5e4bf;
+    --on-action: #202c18;
     --tint: #343a2e;
     --clay: #efac96;
     --clay-soft: #432f28;
@@ -87,17 +111,4 @@
       transition-duration: 0.01ms !important;
     }
   }
-}
-
-/* Harmonisation discrète de l'écran Authenticator avec la palette SIRA */
-[data-amplify-authenticator] {
-  --amplify-colors-brand-primary-80: var(--brand);
-  --amplify-colors-brand-primary-90: var(--ink);
-  --amplify-colors-brand-primary-100: var(--ink);
-  --amplify-colors-background-primary: var(--panel);
-  --amplify-colors-background-secondary: var(--soft);
-  --amplify-colors-font-primary: var(--ink);
-  --amplify-colors-font-secondary: var(--muted);
-  --amplify-colors-border-primary: var(--line);
-  --amplify-colors-border-secondary: var(--line);
 }

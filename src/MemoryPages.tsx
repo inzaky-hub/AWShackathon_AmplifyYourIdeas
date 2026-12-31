@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuthenticator } from '@aws-amplify/ui-react'
-import { Archive, ArrowRight, ArrowUpRight, Check, ChevronRight, ClipboardList, FileText, FolderOpen, FolderPlus, GitBranch, Grid2X2, ImagePlus, Layers3, List, Lock, LogOut, Maximize, Minus, Network, Plus, Search, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react'
+import { Archive, ArrowRight, ArrowUpRight, Check, ChevronRight, ClipboardList, FileText, FolderOpen, FolderPlus, GitBranch, Grid2X2, ImagePlus, Layers3, List, Lock, Maximize, Minus, Network, Plus, Search, Share2, ShieldCheck, Star, Trash2, X } from 'lucide-react'
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation } from 'd3'
 import Button from './Button'
 import SourceSettings from './SourceSettings'
@@ -10,7 +9,6 @@ import { useCareer } from '@client/career'
 import { LocalImageInput } from './CvDesign'
 import { readResume } from '@core/documentImport'
 import { safeLink } from '@client/documents'
-import { client, DATA_NOT_CONFIGURED_MESSAGE, formatAmplifyError, isDataConfigured, parseJsonObject } from '@client/lib/amplifyClient'
 import { folderPath, hasProof, linkedNotes, newNote, noteGroups, resolveNoteLink, skillRows, slug, useCopy, useMemory, wikiPattern, type Folder, type Note } from '@client/memory'
 
 const card = 'rounded-xl border border-line bg-panel'
@@ -36,22 +34,19 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
 function Field({ label, defaultValue, name, area, required }: { label: string; name: string; defaultValue?: string; area?: boolean; required?: boolean }) {
   return <label className="block text-sm font-medium">{label}{area ? <textarea name={name} rows={4} defaultValue={defaultValue} className={`${input} mt-1`} /> : <input name={name} required={required} defaultValue={defaultValue} className={`${input} mt-1`} />}</label>
 }
-function NoteEditor({ note, close, done }: { note: Note; close: () => void; done: (savedId?: string) => void }) {
+function NoteEditor({ note, close, done }: { note: Note; close: () => void; done: () => void }) {
   const { save, folders } = useMemory()
   const t = useCopy()
   const [structured, setStructured] = useState(note.group !== 'simple' || hasProof(note) || !!note.context || !!note.skills.length || !!note.tags.length)
   const [photo, setPhoto] = useState(note.photo)
-  const [saving, setSaving] = useState(false)
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget), value = (k: string) => String(data.get(k) ?? '').trim()
     if (!value('title')) return
     const list = (k: string) => [...new Set(value(k).split(/[,;\n]/).map((value) => value.trim()).filter(Boolean))]
     const group = value('group') as Note['group']
-    setSaving(true)
-    const saved = await save({ ...note, title: value('title'), folderId: value('folder') || undefined, body: value('body'), ...(structured ? { context: value('context'), proof: value('proof'), url: safeLink(value('url')), skills: list('skills'), tags: list('tags'), group, photo } : {}), state: (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'draft' ? 'draft' : note.state === 'archive' ? 'archive' : 'active' })
-    setSaving(false)
-    done(saved?.id)
+    save({ ...note, title: value('title'), folderId: value('folder') || undefined, body: value('body'), ...(structured ? { context: value('context'), proof: value('proof'), url: safeLink(value('url')), skills: list('skills'), tags: list('tags'), group, photo } : {}), state: (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'draft' ? 'draft' : note.state === 'archive' ? 'archive' : 'active' })
+    done()
   }
   return <Dialog title={note.title ? t('Modifier la note', 'Edit note') : t('Nouvelle note', 'New note')} close={close}><form className="space-y-4" onSubmit={submit}>
     <label className="block text-sm font-medium">{t('Titre', 'Title')}<input name="title" autoFocus required pattern=".*\S.*" defaultValue={note.title} className={`${input} mt-1`} /></label>
@@ -66,7 +61,7 @@ function NoteEditor({ note, close, done }: { note: Note; close: () => void; done
       <LocalImageInput label={t('Photo de preuve', 'Evidence photo')} value={photo} change={setPhoto} />
       <Field name="skills" label={t('Compétences (séparées par des virgules)', 'Skills (comma-separated)')} defaultValue={note.skills.join(', ')} /><Field name="tags" label={t('Repères (ex. Technologie : Figma)', 'Tags (e.g. Technologie : Figma)')} defaultValue={note.tags.join(', ')} />
     </div></details>}
-    <div className="flex flex-wrap justify-end gap-2"><Button type="submit" value="draft" variant="outline" disabled={saving}>{t('Garder en brouillon', 'Save as draft')}</Button><Button type="submit" disabled={saving}>{saving ? t('Enregistrement…', 'Saving…') : t('Enregistrer la note', 'Save note')}</Button></div>
+    <div className="flex flex-wrap justify-end gap-2"><Button type="submit" value="draft" variant="outline">{t('Garder en brouillon', 'Save as draft')}</Button><Button type="submit">{t('Enregistrer la note', 'Save note')}</Button></div>
   </form></Dialog>
 }
 
@@ -152,12 +147,10 @@ function MemoryArtwork({ count }: { count: number }) {
 
 export function MemoryPage() {
   const [params, setParams] = useSearchParams()
-  const { notes, graphNodes, folders, reviews, save, remove, review, locale, loading, error } = useMemory()
+  const { notes, folders, reviews, save, remove, review, locale } = useMemory()
   const t = useCopy()
   const privateMode = useMemory((state) => state.privateMode)
-  const careerName = useCareer((state) => state.name)
-  const careerEmail = useCareer((state) => state.email)
-  const first = (careerName || careerEmail.split('@')[0] || 'Utilisateur').split(' ')[0]
+  const first = useCareer((state) => state.name.split(' ')[0])
   const [query, setQuery] = useState('')
   const [list, setList] = useState(false)
   const [proofOnly, setProofOnly] = useState(false)
@@ -189,18 +182,18 @@ export function MemoryPage() {
   useEffect(() => { if (selected?.id) heading.current?.focus() }, [selected?.id])
   const create = (group?: Note['group']) => setEditor(newNote(folder?.id, group))
   const matches = (note: Note) => slug([note.title, note.body, note.context, ...note.skills].join(' ')).includes(slug(query))
-  const candidates = skillRows(notes, reviews, graphNodes).filter(({ status }) => status === 'pending')
+  const candidates = skillRows(notes, reviews).filter(({ status }) => status === 'pending')
   const inScope = notes.filter((note) => (!folder || note.folderId === folder.id) && (view === 'favorites' ? note.favorite && note.state !== 'trash' : view === 'archive' || view === 'trash' ? note.state === view : note.state === 'active' || note.state === 'draft'))
   const filtered = inScope.filter(matches).filter((note) => !!view || !proofOnly || hasProof(note))
   const noteCount = inScope.length
-  const move = (note: Note, state: Note['state'], text: string) => { void save({ ...note, state }); setToast(text); open() }
+  const move = (note: Note, state: Note['state'], text: string) => { save({ ...note, state }); setToast(text); open() }
   const noteCard = (note: Note) => <article key={note.id} className={`${card} ${lift} group flex min-w-0 flex-col p-4`}>
-    <div className="mb-2 flex items-center justify-between gap-2"><span className={`grid size-9 place-items-center rounded-lg ${note.state === 'draft' ? 'bg-clay-soft text-clay' : 'bg-tint text-brand'}`}>{note.group === 'project' ? <Layers3 size={17} /> : <FileText size={17} />}</span><button type="button" aria-label={note.favorite ? t('Retirer des favoris', 'Remove from favorites') : t('Ajouter aux favoris', 'Add to favorites')} aria-pressed={note.favorite} onClick={() => { void save({ ...note, favorite: !note.favorite }) }} className="grid size-11 place-items-center rounded-lg text-clay transition-colors hover:bg-clay-soft"><Star size={17} fill={note.favorite ? 'currentColor' : 'none'} /></button></div>
+    <div className="mb-2 flex items-center justify-between gap-2"><span className={`grid size-9 place-items-center rounded-lg ${note.state === 'draft' ? 'bg-clay-soft text-clay' : 'bg-tint text-brand'}`}>{note.group === 'project' ? <Layers3 size={17} /> : <FileText size={17} />}</span><button type="button" aria-label={note.favorite ? t('Retirer des favoris', 'Remove from favorites') : t('Ajouter aux favoris', 'Add to favorites')} aria-pressed={note.favorite} onClick={() => save({ ...note, favorite: !note.favorite })} className="grid size-11 place-items-center rounded-lg text-clay transition-colors hover:bg-clay-soft"><Star size={17} fill={note.favorite ? 'currentColor' : 'none'} /></button></div>
     <button onClick={() => open(note.id)} className="block min-h-11 w-full flex-1 text-left"><h3 className="font-semibold break-words">{note.title}</h3><p className="mt-1 line-clamp-2 text-sm leading-5 break-words text-muted">{privateMode ? t('Contenu masqué dans la liste.', 'Preview hidden.') : note.body || t('Note sans texte', 'Note without text')}</p></button>
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm text-muted"><span>{dateLabel(note.updated, locale)}</span>{!folder && note.folderId && <span className="inline-flex min-w-0 items-center gap-1 break-words"><FolderOpen size={14} className="shrink-0" /> {folders.find(({ id }) => id === note.folderId)?.name}</span>}{hasProof(note) && <span className="inline-flex items-center gap-1 text-brand"><ShieldCheck size={14} /> {t('Preuve jointe', 'Evidence attached')}</span>}{note.state === 'draft' && <span className="rounded-full bg-clay-soft px-2 py-1 text-xs font-semibold text-clay">{t('Brouillon', 'Draft')}</span>}</div>
   </article>
   const rows = (items: Note[]) => <div className={`grid gap-3 ${list ? '' : 'sm:grid-cols-2'}`}>{items.map(noteCard)}</div>
-  const copy = async () => { try { await navigator.clipboard.writeText(window.location.href); setToast(t('Lien copié.', 'Link copied.')) } catch { setToast(t('Impossible de copier le lien depuis ce navigateur.', 'Could not copy the link from this browser.')) } }
+  const copy = async () => { try { await navigator.clipboard.writeText(window.location.href); setToast(t('Lien copié. Les notes restent dans ce navigateur.', 'Link copied. Notes stay in this browser.')) } catch { setToast(t('Impossible de copier le lien depuis ce navigateur.', 'Could not copy the link from this browser.')) } }
   return <>
     {view ? <Page label={t('Notes & Mémoire', 'Notes & Memory')} title={t(viewTitles[view] || 'Notes & Mémoire', viewTitlesEn[view] || 'Notes & Memory')} text={t('Retrouvez vos notes et les preuves qui les documentent.', 'Find your notes and the evidence behind them.')} /> : !selected && !folder && <section className="relative isolate mb-6 grid overflow-hidden rounded-2xl border border-line bg-soft md:grid-cols-[1.35fr_1fr] motion-safe:animate-sira-arrive">
       <div className="relative p-5 sm:p-8"><p className="mb-3 flex items-center gap-2 text-sm font-semibold text-clay"><span className="size-1.5 rounded-full bg-clay" /> {t('Votre carnet personnel', 'Your personal notebook')}</p><h1 className="font-display text-[clamp(2.85rem,5.7vw,6rem)] leading-[.94] tracking-[-.05em] text-balance">{t('Notes & Mémoire', 'Notes & Memory')}<span className="text-clay">.</span></h1><p className="mt-3 max-w-md text-sm leading-6 text-muted">{t(`Bonjour, ${first}. Notez une idée sur le vif ou documentez un projet avec ses preuves.`, `Hi, ${first}. Capture a quick idea or document a project with its evidence.`)}</p>
@@ -241,8 +234,8 @@ export function MemoryPage() {
     </div>
     <div className={`grid items-start gap-6 ${folder ? '' : 'min-[1550px]:grid-cols-[minmax(0,1fr)_260px]'}`}>
       <div className="min-w-0 space-y-7">
-        <section><label className="relative block"><Search size={18} className="pointer-events-none absolute top-3.5 left-3 text-muted" /><input aria-label={t('Rechercher dans les notes', 'Search notes')} className={`${input} pl-10 transition-colors focus:border-brand`} placeholder={t('Rechercher une note, un projet ou une compétence…', 'Search for a note, project or skill…')} value={query} onChange={(e) => setQuery(e.target.value)} /></label>{error && <p role="alert" className="mt-3 rounded-lg border border-line bg-clay-soft px-3 py-2 text-sm text-clay">{error}</p>}{loading && <div aria-busy="true" className="mt-3 h-14 animate-pulse rounded-lg bg-soft" />}<Toast text={toast} /></section>
-        {view === 'review' ? <section ref={reviewSection} tabIndex={-1} aria-label={t('Compétences à valider', 'Skills to review')} className="space-y-3">{candidates.length ? candidates.filter(({ note, label }) => (note ? matches(note) : false) || slug(label).includes(slug(query))).map(({ label, note }) => <div className={`${card} flex flex-wrap items-center justify-between gap-2 p-4`} key={label}><button className="min-h-11 text-left text-sm" onClick={() => note && open(note.id)}><strong className="block">{label}</strong><span className="text-muted">{note?.title ?? ''}</span></button><div className="flex gap-2"><Button onClick={() => { if (note) { void review(note, label, 'confirmed'); setToast(t('Compétence confirmée et ajoutée à votre graphe.', 'Skill confirmed and added to your graph.')) } }}>{t('Valider', 'Confirm')}</Button><Button variant="outline" onClick={() => { if (note) void review(note, label, 'ignored') }}>{t('Ignorer', 'Dismiss')}</Button></div></div>) : <Empty title={t('Tout est à jour.', 'All caught up.')} />}</section>
+        <section><label className="relative block"><Search size={18} className="pointer-events-none absolute top-3.5 left-3 text-muted" /><input aria-label={t('Rechercher dans les notes', 'Search notes')} className={`${input} pl-10 transition-colors focus:border-brand`} placeholder={t('Rechercher une note, un projet ou une compétence…', 'Search for a note, project or skill…')} value={query} onChange={(e) => setQuery(e.target.value)} /></label><Toast text={toast} /></section>
+        {view === 'review' ? <section ref={reviewSection} tabIndex={-1} aria-label={t('Compétences à valider', 'Skills to review')} className="space-y-3">{candidates.length ? candidates.filter(({ note, label }) => matches(note) || slug(label).includes(slug(query))).map(({ label, note }) => <div className={`${card} flex flex-wrap items-center justify-between gap-2 p-4`} key={label}><button className="min-h-11 text-left text-sm" onClick={() => open(note.id)}><strong className="block">{label}</strong><span className="text-muted">{note.title}</span></button><div className="flex gap-2"><Button onClick={() => { review(note, label, 'confirmed'); setToast(t('Compétence confirmée et ajoutée à votre base de carrière.', 'Skill confirmed and added to your career library.')) }}>{t('Valider', 'Confirm')}</Button><Button variant="outline" onClick={() => review(note, label, 'ignored')}>{t('Ignorer', 'Dismiss')}</Button></div></div>) : <Empty title={t('Tout est à jour.', 'All caught up.')} />}</section>
           : view ? filtered.length ? rows(filtered) : <Empty title={t('Aucune note ici pour le moment.', 'No notes here yet.')}><Link to="/" className="text-brand underline">{t('Retour aux notes', 'Back to notes')}</Link></Empty>
           : (query || proofOnly) && !filtered.length ? <Empty title={t('Aucun résultat.', 'No results.')}><Button variant="ghost" onClick={() => { setQuery(''); setProofOnly(false) }}>{t('Réinitialiser les filtres', 'Reset filters')}</Button></Empty>
           : <>{(Object.entries(noteGroups) as [Note['group'], string][]).map(([id, name]) => {
@@ -252,140 +245,63 @@ export function MemoryPage() {
           })}{!proofOnly && filtered.some(({ state }) => state === 'draft') && <section className="space-y-3"><div className="border-b border-line pb-2"><h2 className="font-display text-[30px] tracking-tight">{t('Brouillons', 'Drafts')}</h2></div>{rows(filtered.filter(({ state }) => state === 'draft'))}</section>}</>}
       </div>
       {!folder && <aside aria-label={t('Analyse des preuves', 'Evidence review')} className="space-y-4">
-        <section className={`${card} p-4`}><div className="mb-3 flex items-center gap-2 text-brand"><ShieldCheck size={19} /><h2 className="font-display text-[25px] text-ink">{t('Analyse des preuves', 'Evidence review')}</h2></div><p className="text-sm text-muted">{candidates.length} {t(candidates.length === 1 ? 'compétence à valider' : 'compétences à valider', candidates.length === 1 ? 'skill to review' : 'skills to review')}</p><div className="mt-3 divide-y divide-line">{candidates.slice(0, 3).map(({ note, label }) => <div className="py-3" key={label}><button onClick={() => note && open(note.id)} className="min-h-11 text-left text-sm"><strong>{label}</strong><span className="block text-muted">{note?.proof || t('Preuve jointe', 'Evidence attached')}</span></button><div className="flex flex-wrap gap-1"><Button variant="outline" onClick={() => { if (note) { void review(note, label, 'confirmed'); setToast(t('Compétence confirmée et ajoutée à votre graphe.', 'Skill confirmed and added to your graph.')) } }}>{t('Valider', 'Confirm')}</Button><Button variant="ghost" onClick={() => { if (note) { void review(note, label, 'ignored'); setToast(t('Suggestion ignorée.', 'Suggestion dismissed.')) } }}>{t('Ignorer', 'Dismiss')}</Button></div></div>)}</div><Button asChild variant="ghost" className="px-0"><Link to="/competences">{t('Toutes les compétences', 'All skills')} <ArrowRight size={15} /></Link></Button></section>
+        <section className={`${card} p-4`}><div className="mb-3 flex items-center gap-2 text-brand"><ShieldCheck size={19} /><h2 className="font-display text-[25px] text-ink">{t('Analyse des preuves', 'Evidence review')}</h2></div><p className="text-sm text-muted">{candidates.length} {t(candidates.length === 1 ? 'compétence à valider' : 'compétences à valider', candidates.length === 1 ? 'skill to review' : 'skills to review')}</p><div className="mt-3 divide-y divide-line">{candidates.slice(0, 3).map(({ note, label }) => <div className="py-3" key={label}><button onClick={() => open(note.id)} className="min-h-11 text-left text-sm"><strong>{label}</strong><span className="block text-muted">{note.proof || t('Preuve jointe', 'Evidence attached')}</span></button><div className="flex flex-wrap gap-1"><Button variant="outline" onClick={() => { review(note, label, 'confirmed'); setToast(t('Compétence confirmée et ajoutée à votre base de carrière.', 'Skill confirmed and added to your career library.')) }}>{t('Valider', 'Confirm')}</Button><Button variant="ghost" onClick={() => { review(note, label, 'ignored'); setToast(t('Suggestion ignorée.', 'Suggestion dismissed.')) }}>{t('Ignorer', 'Dismiss')}</Button></div></div>)}</div><Button asChild variant="ghost" className="px-0"><Link to="/competences">{t('Toutes les compétences', 'All skills')} <ArrowRight size={15} /></Link></Button></section>
         <Button variant="outline" className="w-full" onClick={() => { setPhotoData(''); setPhotoNote(notes.find((note) => note.state === 'active')?.id ?? ''); setPhotoTarget(true) }}><ImagePlus size={18} /> {t('Ajouter une photo', 'Add a photo')}</Button>
       </aside>}
     </div>
     </>}
     </div></div>
     {folderEditor && <FolderEditor folder={folderEditor} close={() => setFolderEditor(null)} done={(id) => { setFolderEditor(null); chooseFolder(id) }} />}
-    {editor && <NoteEditor key={editor.id || 'new'} note={editor} close={() => setEditor(null)} done={(savedId) => { setEditor(null); if (savedId) open(savedId); setToast(t('Note enregistrée dans Amplify.', 'Note saved in Amplify.')) }} />}
-    {photoTarget && <Dialog title="Joindre une photo" close={() => setPhotoTarget(false)}><div className="space-y-3"><label className="block text-sm">Note associée<select value={photoNote} onChange={(e) => setPhotoNote(e.target.value)} className={`${input} mt-1`}><option value="">Choisir une note</option>{notes.filter(({ state }) => state !== 'trash').map(({ id, title }) => <option key={id} value={id}>{title}</option>)}</select></label><LocalImageInput label="Image de preuve" value={photoData} change={setPhotoData} /><Button disabled={!photoNote || !photoData} onClick={() => { const note = notes.find(({ id }) => id === photoNote); if (note) void save({ ...note, photo: photoData }); setPhotoTarget(false); setToast('Photo ajoutée à la note.') }}>Joindre à la note</Button></div></Dialog>}
+    {editor && <NoteEditor key={editor.id} note={editor} close={() => setEditor(null)} done={() => { setEditor(null); open(editor.id); setToast(t('Note enregistrée.', 'Note saved.')) }} />}
+    {photoTarget && <Dialog title="Joindre une photo" close={() => setPhotoTarget(false)}><div className="space-y-3"><label className="block text-sm">Note associée<select value={photoNote} onChange={(e) => setPhotoNote(e.target.value)} className={`${input} mt-1`}><option value="">Choisir une note</option>{notes.filter(({ state }) => state !== 'trash').map(({ id, title }) => <option key={id} value={id}>{title}</option>)}</select></label><LocalImageInput label="Image de preuve" value={photoData} change={setPhotoData} /><Button disabled={!photoNote || !photoData} onClick={() => { const note = notes.find(({ id }) => id === photoNote); if (note) save({ ...note, photo: photoData }); setPhotoTarget(false); setToast('Photo ajoutée à la note.') }}>Joindre à la note</Button></div></Dialog>}
   </>
 }
 
 export function SkillsPage() {
-  const { notes, graphNodes, validationItems, reviews, review, confirmValidationItem, rejectValidationItem, error, loading } = useMemory()
+  const { notes, reviews, review } = useMemory()
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState('')
   const [stack, setStack] = useState(false)
   const [toast, setToast] = useState('')
-  const rows = skillRows(notes, reviews, graphNodes)
-  const pendingQueue = validationItems.filter((item) => item.status === 'pending')
+  const rows = skillRows(notes, reviews)
   const total = rows.filter(({ status }) => status === 'confirmed').length
-  const categories = [...new Set(rows.map(({ context }) => context || 'Sans catégorie'))]
+  const categories = [...new Set(rows.map(({ note }) => note.context || 'Sans catégorie'))]
   const columns = [{ id: 'confirmed', label: 'Compétences confirmées' }, { id: 'pending', label: 'À valider' }, { id: 'suggested', label: 'Suggestions' }] as const
-  return <><Page label="Ma carrière" title="Mes compétences" text="Retrouvez les compétences confirmées dans votre graphe Amplify (GraphNode), les entités en attente (ValidationQueueItem) et les suggestions extraites de vos preuves (Proof)." actions={<Button variant="outline" aria-pressed={stack} onClick={() => setStack(!stack)}>{stack ? <Grid2X2 size={17} /> : <List size={17} />}{stack ? 'Vue colonnes' : 'Vue liste'}</Button>} />
-    {error && <p role="alert" className="mb-4 rounded-lg border border-line bg-clay-soft px-4 py-3 text-sm text-clay">{error}</p>}
-    {loading && <div aria-busy="true" className="mb-4 h-16 animate-pulse rounded-xl bg-soft" />}
+  return <><Page label="Ma carrière" title="Mes compétences" text="Retrouvez les compétences relevées dans vos notes et les preuves que vous avez confirmées." actions={<Button variant="outline" aria-pressed={stack} onClick={() => setStack(!stack)}>{stack ? <Grid2X2 size={17} /> : <List size={17} />}{stack ? 'Vue colonnes' : 'Vue liste'}</Button>} />
     <section className="mb-5 grid gap-3 sm:grid-cols-[1.35fr_1fr_1fr] motion-safe:animate-sira-arrive" aria-label="Synthèse des compétences">
       <div className="rounded-xl border border-line bg-tint p-4 sm:p-5"><p className="flex items-center gap-2 text-sm font-semibold text-brand"><ShieldCheck size={17} /> Confirmées</p><p className="mt-2 font-display text-5xl leading-none tabular-nums">{total} <span className="text-2xl text-brand">/ {rows.length}</span></p><progress aria-label="Progression des compétences confirmées" value={total} max={rows.length || 1} className="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" /></div>
-      <div className="rounded-xl border border-line bg-clay-soft p-4 sm:p-5"><p className="text-sm font-semibold text-clay">À valider</p><p className="mt-2 font-display text-5xl leading-none tabular-nums">{rows.filter(({ status }) => status === 'pending').length + pendingQueue.length}</p></div>
+      <div className="rounded-xl border border-line bg-clay-soft p-4 sm:p-5"><p className="text-sm font-semibold text-clay">À valider</p><p className="mt-2 font-display text-5xl leading-none tabular-nums">{rows.filter(({ status }) => status === 'pending').length}</p></div>
       <div className="rounded-xl border border-line bg-soft p-4 sm:p-5"><p className="text-sm font-semibold text-muted">Suggestions</p><p className="mt-2 font-display text-5xl leading-none tabular-nums">{rows.filter(({ status }) => status === 'suggested').length}</p></div>
     </section>
-    {pendingQueue.length > 0 && <section className={`${card} mb-5 p-4`}>
-      <h2 className="font-display text-2xl">File de validation Amplify ({pendingQueue.length})</h2>
-      <div className="mt-3 divide-y divide-line">{pendingQueue.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-        <div><strong>{item.value}</strong><p className="text-muted">{item.entityType} · Confiance {Math.round((item.confidence ?? 0) * 100)} %</p>{item.sourceExcerpt && <p className="mt-1 text-xs text-muted">{item.sourceExcerpt}</p>}</div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => { void confirmValidationItem(item); setToast(`« ${item.value} » confirmé dans GraphNode.`) }}>Valider</Button>
-          <Button variant="ghost" onClick={() => { void rejectValidationItem(item); setToast(`« ${item.value} » rejeté.`) }}>Rejeter</Button>
-        </div>
-      </div>)}</div>
-    </section>}
     <div className="mb-5 flex flex-wrap gap-2"><input aria-label="Rechercher une compétence" placeholder="Rechercher une compétence…" value={query} onChange={(e) => setQuery(e.target.value)} className={`${input} sm:max-w-sm`} /><select value={scope} onChange={(e) => setScope(e.target.value)} className={`${input} sm:w-auto`} aria-label="Catégorie"><option value="">Toutes les catégories</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></div>
     <div className="mb-4"><Toast text={toast} /></div><div className={`grid gap-4 ${stack ? '' : 'lg:grid-cols-3'}`}>{columns.map(({ id, label }) => {
-      const items = rows.filter(({ status, context, label }) => status === id && (!scope || (context || 'Sans catégorie') === scope) && slug(label).includes(slug(query)))
-      return <section key={id} className="rounded-xl bg-soft p-3"><h2 className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold">{label} <span className="text-muted">{items.length}</span></h2><div className={`grid gap-2 ${stack ? 'sm:grid-cols-2' : ''}`}>{items.length ? items.map(({ note, label, status }) => <article key={label} className={`${card} min-w-0 p-3`}><span className={pill(status)}>{statusLabel[status]}</span><h3 className="mt-2 font-semibold">{label}</h3>{note && <Link to={`/?note=${note.id}`} className="inline-flex min-h-11 items-center gap-1 text-sm text-brand">{note.title} <ArrowUpRight size={14} /></Link>}{status === 'pending' && note && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { void review(note, label, 'confirmed'); setToast(`« ${label} » est maintenant confirmé dans GraphNode.`) }}>Valider</Button><Button variant="ghost" onClick={() => { void review(note, label, 'ignored'); setToast('Suggestion ignorée.') }}>Ignorer</Button></div>}{status === 'suggested' && <p className="text-sm text-muted">Joignez une preuve à la note pour la valider.</p>}</article>) : <p className="p-2 text-sm text-muted">Aucune compétence pour ce filtre.</p>}</div></section>
+      const items = rows.filter(({ status, note, label }) => status === id && (!scope || (note.context || 'Sans catégorie') === scope) && slug(label).includes(slug(query)))
+      return <section key={id} className="rounded-xl bg-soft p-3"><h2 className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold">{label} <span className="text-muted">{items.length}</span></h2><div className={`grid gap-2 ${stack ? 'sm:grid-cols-2' : ''}`}>{items.length ? items.map(({ note, label, status }) => <article key={label} className={`${card} min-w-0 p-3`}><span className={pill(status)}>{statusLabel[status]}</span><h3 className="mt-2 font-semibold">{label}</h3><Link to={`/?note=${note.id}`} className="inline-flex min-h-11 items-center gap-1 text-sm text-brand">{note.title} <ArrowUpRight size={14} /></Link>{status === 'pending' && <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { review(note, label, 'confirmed'); setToast(`« ${label} » est maintenant disponible dans la base de carrière.`) }}>Valider</Button><Button variant="ghost" onClick={() => { review(note, label, 'ignored'); setToast('Suggestion ignorée.') }}>Ignorer</Button></div>}{status === 'suggested' && <p className="text-sm text-muted">Joignez une preuve à la note pour la valider.</p>}</article>) : <p className="p-2 text-sm text-muted">Aucune compétence pour ce filtre.</p>}</div></section>
     })}</div></>
 }
 
-type DiagnosticKeyword = { keyword: string; status: 'proven' | 'to_confirm' | 'missing'; supportingProofTitles?: string[] }
-type SavedDiagnostic = { id: string; offerText: string; keywords: DiagnosticKeyword[]; createdAt?: string | null }
-
-function parseDiagnosticKeywords(raw: unknown): DiagnosticKeyword[] {
-  const parsed = typeof raw === 'string' ? (() => { try { return JSON.parse(raw) } catch { return [] } })() : raw
-  if (!Array.isArray(parsed)) return []
-  return parsed.filter((item): item is DiagnosticKeyword => Boolean(item && typeof item === 'object' && 'keyword' in item))
-}
-
 export function OfferPage() {
-  const { notes, graphNodes, reviews } = useMemory()
+  const { notes, reviews } = useMemory()
   const [offer, setOffer] = useState('')
-  const [report, setReport] = useState<DiagnosticKeyword[] | null>(null)
-  const [history, setHistory] = useState<SavedDiagnostic[]>([])
+  const [report, setReport] = useState<string[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const rows = skillRows(notes, reviews, graphNodes)
-
-  useEffect(() => {
-    if (!isDataConfigured) return
-    let active = true
-    const loadHistory = async () => {
-      try {
-        const { data } = await client.models.OfferDiagnostic.list({ limit: 20 })
-        if (!active || !data) return
-        setHistory(
-          data
-            .map((row) => ({
-              id: row.id,
-              offerText: row.offerText,
-              keywords: parseDiagnosticKeywords(row.keywords),
-              createdAt: row.createdAt,
-            }))
-            .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
-        )
-      } catch {
-        // Silencieux si la liste est indisponible.
-      }
-    }
-    void loadHistory()
-    return () => { active = false }
-  }, [])
-
-  const analyze = async () => {
+  const rows = skillRows(notes, reviews)
+  const demo = 'Compétences recherchées : Recherche utilisateur, Design systems, Facilitation, Accessibilité, SQL, Gestion de projet.'
+  const vocabulary = ['Recherche utilisateur', 'Design systems', 'Facilitation', 'Accessibilité', 'Prototypage', 'Analyse produit', 'SQL', 'Gestion de projet', 'Python', 'Figma', 'React', 'AWS', 'Anglais', 'TypeScript']
+  const analyze = () => {
     if (!offer.trim()) return
-    if (!isDataConfigured) {
-      setError(DATA_NOT_CONFIGURED_MESSAGE)
-      return
-    }
-    setBusy(true)
+    const normalized = slug(offer)
+    const candidates = [...new Map([...rows.map(({ label }) => label), ...vocabulary].map((label) => [slug(label), label])).values()]
+    const found = candidates.filter((label) => (` ${normalized.replace(/[^\p{L}\p{N} ]/gu, ' ')} `).includes(` ${slug(label)} `))
+    const list = offer.match(/(?:compétences recherchées|compétences requises)\s*:\s*([^\n]+)/i)?.[1]?.replace(/[.!]$/, '').split(/[,;]/).map((value) => value.trim()).filter((value) => value && value.length <= 48) ?? []
+    setReport([...new Map([...found, ...list].map((value) => [slug(value), value])).values()])
     setError('')
-    try {
-      const { data, errors } = await client.mutations.runDiagnostic({ offerText: offer.trim() })
-      if (errors?.length) throw new Error(errors[0].message)
-      const keywords = parseDiagnosticKeywords(data?.keywords)
-      setReport(keywords)
-      if (data?.id) {
-        setHistory((prev) => [{ id: data.id, offerText: data.offerText, keywords, createdAt: data.createdAt }, ...prev.filter((d) => d.id !== data.id)])
-      }
-    } catch (err) {
-      setError(formatAmplifyError(err, 'Impossible d’exécuter l’analyse d’offre via Amplify.'))
-    } finally {
-      setBusy(false)
-    }
   }
-
-  const mapStatus = (status: DiagnosticKeyword['status']): Status =>
-    status === 'proven' ? 'confirmed' : status === 'to_confirm' ? 'pending' : 'missing'
-
-  const classified = (report ?? []).map((kw) => {
-    const item = rows.find((row) => slug(row.label) === slug(kw.keyword))
-    return {
-      label: kw.keyword,
-      item,
-      proofTitles: kw.supportingProofTitles ?? [],
-      status: mapStatus(kw.status),
-    }
-  })
-
-  return <><Page label="Candidatures" title="Analyse d’offre" text="Comparez les compétences attendues aux preuves de votre graphe AWS Amplify (mutation runDiagnostic / modèle OfferDiagnostic)." />
-    <section className={`${card} mb-6 space-y-3 p-4 sm:p-5`}><label className="block text-sm font-semibold">Description du poste<textarea value={offer} rows={5} onChange={(e) => setOffer(e.target.value)} className={`${input} mt-2`} placeholder="Collez une offre ou une liste de compétences…" /></label><div className="flex flex-wrap gap-2"><Button onClick={() => { void analyze() }} disabled={!offer.trim() || busy}><ClipboardList size={17} /> {busy ? 'Analyse…' : 'Analyser'}</Button><label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line px-3 text-sm focus-within:outline-2">{busy ? 'Lecture…' : 'Importer PDF ou Word'}<input className="sr-only" type="file" accept=".pdf,.docx,.txt" disabled={busy} onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setBusy(true); setError(''); try { const text = await readResume(file); if (!text.trim()) throw new Error(); setOffer(text); setReport(null) } catch { setError('Lecture impossible. Vérifiez que le fichier contient du texte sélectionnable.') } finally { setBusy(false) } }} /></label></div>{error && <p role="alert" className="text-sm text-clay">{error}</p>}</section>
-    {busy ? <div aria-busy="true" aria-label="Analyse en cours" className="grid gap-3 sm:grid-cols-3">{[1, 2, 3].map((key) => <div className="h-28 animate-pulse rounded-xl bg-soft" key={key} />)}</div> : !report ? <Empty title="Le rapport apparaîtra ici.">Collez une offre d’emploi et lancez l’analyse pour interroger votre graphe de preuves.</Empty> : report.length ? <div className="grid gap-4 lg:grid-cols-3" aria-live="polite">{(['confirmed', 'pending', 'missing'] as const).map((status) => <section className={`${card} p-4`} key={status}><h2 className="font-display text-2xl">{status === 'confirmed' ? 'Compétences prouvées' : status === 'pending' ? 'À confirmer' : 'Compétences manquantes'}</h2><div className="mt-3 space-y-2">{classified.filter((row) => row.status === status).map(({ label, item, proofTitles }) => <div key={label} className="rounded-lg bg-soft p-3"><span className={pill(status)}>{statusLabel[status]}</span><p className="mt-2 text-sm font-semibold">{label}</p>{proofTitles.length > 0 && <p className="mt-1 text-xs text-muted">{proofTitles.join(', ')}</p>}{item?.note && <><Link className="inline-flex min-h-11 items-center gap-1 text-sm text-brand" to={`/?note=${item.note.id}`}>{item.note.proof || item.note.title} <ArrowUpRight size={14} /></Link>{safeLink(item.note.url) && <a href={safeLink(item.note.url)} target="_blank" rel="noreferrer" className="block min-h-11 text-sm text-brand underline">Ouvrir la source</a>}</>}</div>)}{!classified.some((row) => row.status === status) && <p className="text-sm text-muted">Aucun résultat dans cette catégorie.</p>}</div></section>)}</div> : <Empty title="Aucun terme reconnu.">Le moteur n’a identifié aucun mot-clé connu dans cette offre.</Empty>}
-    {history.length > 0 && <section className={`${card} mt-6 p-4`}>
-      <h2 className="font-display text-2xl">Analyses récentes ({history.length})</h2>
-      <ul className="mt-3 divide-y divide-line">{history.slice(0, 5).map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"><span className="min-w-0 flex-1 truncate">{item.offerText}</span><Button variant="ghost" onClick={() => { setOffer(item.offerText); setReport(item.keywords) }}>Voir</Button></li>)}</ul>
-    </section>}
+  const classified = (report ?? []).map((label) => { const item = rows.find((row) => slug(row.label) === slug(label)); return { label, item, status: item?.status === 'confirmed' ? 'confirmed' : item ? 'pending' : 'missing' } })
+  return <><Page label="Candidatures" title="Analyse d’offre" text="Comparez les compétences attendues aux preuves de votre espace de travail. L’analyse de démonstration s’exécute dans le navigateur." />
+    <section className={`${card} mb-6 space-y-3 p-4 sm:p-5`}><label className="block text-sm font-semibold">Description du poste<textarea value={offer} rows={5} onChange={(e) => setOffer(e.target.value)} className={`${input} mt-2`} placeholder="Collez une offre ou une liste de compétences…" /></label><div className="flex flex-wrap gap-2"><Button onClick={analyze} disabled={!offer.trim() || busy}><ClipboardList size={17} /> Analyser</Button><Button variant="outline" onClick={() => { setOffer(demo); setReport(null); setError('') }}>Charger un exemple</Button><label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line px-3 text-sm focus-within:outline-2">{busy ? 'Lecture…' : 'Importer PDF ou Word'}<input className="sr-only" type="file" accept=".pdf,.docx,.txt" disabled={busy} onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setBusy(true); setError(''); try { const text = await readResume(file); if (!text.trim()) throw new Error(); setOffer(text); setReport(null) } catch { setError('Lecture impossible. Vérifiez que le fichier contient du texte sélectionnable.') } finally { setBusy(false) } }} /></label></div>{error && <p role="alert" className="text-sm text-clay">{error}</p>}</section>
+    {busy ? <div aria-busy="true" aria-label="Lecture du fichier" className="grid gap-3 sm:grid-cols-3">{[1, 2, 3].map((key) => <div className="h-28 animate-pulse rounded-xl bg-soft" key={key} />)}</div> : !report ? <Empty title="Le rapport apparaîtra ici.">Ajoutez une offre ou chargez l’exemple pour essayer.</Empty> : report.length ? <div className="grid gap-4 lg:grid-cols-3" aria-live="polite">{(['confirmed', 'pending', 'missing'] as const).map((status) => <section className={`${card} p-4`} key={status}><h2 className="font-display text-2xl">{status === 'confirmed' ? 'Compétences prouvées' : status === 'pending' ? 'À confirmer' : 'Compétences manquantes'}</h2><div className="mt-3 space-y-2">{classified.filter((row) => row.status === status).map(({ label, item }) => <div key={label} className="rounded-lg bg-soft p-3"><span className={pill(status)}>{statusLabel[status]}</span><p className="mt-2 text-sm font-semibold">{label}</p>{item && <><Link className="inline-flex min-h-11 items-center gap-1 text-sm text-brand" to={`/?note=${item.note.id}`}>{item.note.proof || item.note.title} <ArrowUpRight size={14} /></Link>{safeLink(item.note.url) && <a href={safeLink(item.note.url)} target="_blank" rel="noreferrer" className="block min-h-11 text-sm text-brand underline">Ouvrir la source</a>}</>}</div>)}{!classified.some((row) => row.status === status) && <p className="text-sm text-muted">Aucun résultat dans cette catégorie.</p>}</div></section>)}</div> : <Empty title="Aucun terme reconnu.">Essayez une liste précédée de « Compétences recherchées : ».</Empty>}
   </>
 }
 
@@ -395,8 +311,6 @@ const nodeTypes: NodeType[] = ['Note', 'Projet', 'Expérience', 'Compétence', '
 const colorFor = (kind: NodeType) => kind === 'Preuve' || kind === 'Client' ? 'var(--clay)' : kind === 'Formation' || kind === 'Technologie' || kind === 'Note' ? 'var(--muted)' : 'var(--brand)'
 export function JourneyPage() {
   const notes = useMemory((s) => s.notes)
-  const graphNodes = useMemory((s) => s.graphNodes)
-  const graphEdges = useMemory((s) => s.graphEdges)
   const t = useCopy()
   const [params, setParams] = useSearchParams()
   const notesOnly = params.get('mode') === 'notes'
@@ -425,34 +339,6 @@ export function JourneyPage() {
       note.skills.forEach((skill) => attach(note, 'Compétence', skill))
       note.tags.forEach((tag) => { const [key, ...label] = tag.split(':'); const kind = (['Client', 'Technologie', 'Formation'] as const).find((item) => slug(item) === slug(key)); if (kind) attach(note, kind, label.join(':').trim()) })
     })
-    if (!notesOnly) {
-      const nodeTypeMap: Record<string, NodeType> = {
-        Skill: 'Compétence',
-        Project: 'Projet',
-        Experience: 'Expérience',
-        Training: 'Formation',
-        ProofRef: 'Preuve',
-        Client: 'Client',
-        Technology: 'Technologie',
-      }
-      for (const gn of graphNodes) {
-        const mappedKind = nodeTypeMap[gn.type ?? ''] ?? 'Compétence'
-        const props = parseJsonObject(gn.properties)
-        const label = gn.label || String(props.title ?? 'Nœud')
-        const linked = gn.sourceProofId && map.has(gn.sourceProofId) ? [gn.sourceProofId] : []
-        if (!map.has(gn.id)) map.set(gn.id, { id: gn.id, kind: mappedKind, label, notes: linked })
-        if (linked.length && !links.some((edge) => edge.source === linked[0] && edge.target === gn.id)) {
-          links.push({ source: linked[0], target: gn.id })
-        }
-      }
-      for (const ge of graphEdges) {
-        if (map.has(ge.sourceNodeId) && map.has(ge.targetNodeId)) {
-          if (!links.some((edge) => edge.source === ge.sourceNodeId && edge.target === ge.targetNodeId)) {
-            links.push({ source: ge.sourceNodeId, target: ge.targetNodeId })
-          }
-        }
-      }
-    }
     const seen = new Set<string>()
     available.forEach((note) => linkedNotes(note, available).forEach((target) => {
       const key = [note.id, target.id].sort().join(':')
@@ -463,7 +349,7 @@ export function JourneyPage() {
     const span = Math.max(1, ...nodes.map(({ x, y }) => Math.max(Math.abs((x ?? 390) - 390) / 280, Math.abs((y ?? 245) - 245) / 190)))
     nodes.forEach((node) => { node.x = 390 + ((node.x ?? 390) - 390) / span; node.y = 245 + ((node.y ?? 245) - 245) / span })
     return { nodes, links, map }
-  }, [notes, graphNodes, graphEdges, notesOnly])
+  }, [notes, notesOnly])
   const visible = graph.nodes.filter((node) => (!type || node.kind === type) && slug(node.label).includes(slug(query)))
   const highlight = new Set(visible.map(({ id }) => id))
   const selected = graph.map.get(selection)
@@ -488,52 +374,35 @@ export function JourneyPage() {
 }
 
 export function DemoAccount() {
-  const { email } = useCareer()
+  const [params, setParams] = useSearchParams()
+  const setEmail = useMemory((state) => state.setEmail)
   const navigate = useNavigate()
-  return <div className="mx-auto max-w-xl"><Page label="Authentification Cognito" title="Compte connecté" text="L’accès à SIRA est déjà protégé par AWS Cognito (Authenticator)." /><div className={`${card} space-y-4 p-5`}><p className="text-sm text-muted">Utilisateur actif : <strong className="text-ink">{email || 'Session Cognito active'}</strong></p><Button onClick={() => navigate('/')}>Retour à mes notes <ArrowRight size={16} /></Button></div></div>
+  const signup = params.get('mode') === 'creation'
+  return <div className="mx-auto max-w-xl"><Page label="Compte de démonstration" title={signup ? 'Créer un compte' : 'Se connecter'} text="Testez le parcours par e-mail, sans créer de compte ni envoyer de message." /><form className={`${card} space-y-4 p-5`} onSubmit={(e) => { e.preventDefault(); setEmail(String(new FormData(e.currentTarget).get('email')).trim()); navigate('/onboarding') }}><label className="block text-sm font-semibold">E-mail de démonstration<input required type="email" name="email" placeholder="vous@example.com" className={`${input} mt-1`} /></label><Button type="submit">Continuer la démo <ArrowRight size={16} /></Button><Button variant="ghost" type="button" onClick={() => setParams(signup ? {} : { mode: 'creation' })}>{signup ? 'Déjà un compte ?' : 'Découvrir l’inscription'}</Button></form></div>
 }
 
 export function Onboarding() {
   const notes = useMemory((state) => state.notes)
   const { connections, conversations } = useSourceVault()
-  return <><Page label="Prise en main" title="Préparer mon espace" text="Configurez vos sources et commencez à documenter vos preuves dans AWS Amplify." />
+  return <><Page label="Prise en main" title="Préparer mon espace" text="Les connexions sont simulées. L’import de fichiers est local et ne consulte aucun compte externe." />
     <div className="grid gap-4 lg:grid-cols-3">{[
-      { title: 'Ajouter une source', text: `${Object.keys(connections).length} connexion(s) active(s)`, icon: GitBranch, path: '/parametres#sources', action: 'Choisir un fournisseur' },
+      { title: 'Ajouter une source', text: `${Object.keys(connections).length} connexion(s) simulée(s)`, icon: GitBranch, path: '/parametres#sources', action: 'Choisir un fournisseur' },
       { title: 'Importer des conversations IA', text: `${conversations.length} conversation(s) dans cette session`, icon: FileText, path: '/parametres#sources', action: 'Ouvrir les imports' },
-      { title: 'Écrire ma première note', text: notes.length ? `${notes.length} note(s) enregistrée(s).` : 'Ajoutez une note à partir de votre propre expérience.', icon: FileText, path: '/?new=1', action: 'Créer une note' },
+      { title: 'Écrire ma première note', text: notes.some((note) => !note.id.startsWith('note-')) ? 'Une note personnelle a été créée.' : 'Ajoutez une note à partir de votre propre expérience.', icon: FileText, path: '/?new=1', action: 'Créer une note' },
     ].map(({ title, text, icon: Icon, path, action }, i) => <section className={`${card} p-5`} key={title}><Icon size={21} className="mb-3 text-clay" /><p className="text-sm text-muted">Étape {i + 1}</p><h2 className="font-display text-2xl">{title}</h2><p className="my-3 text-sm text-muted">{text}</p><Button asChild><Link to={path}>{action}</Link></Button></section>)}</div>
   </>
 }
 export function WorkspaceSettings() {
-  const { name, email, userId, dark, configure } = useCareer()
-  const { privateMode, setPrivate, locale, setLocale } = useMemory()
-  const { signOut } = useAuthenticator()
+  const { name, dark, configure } = useCareer()
+  const { email, setEmail, privateMode, setPrivate, locale, setLocale } = useMemory()
   const t = useCopy()
   const [toast, setToast] = useState('')
-  const [deleting, setDeleting] = useState(false)
-  const deleteMyAccount = async () => {
-    if (!userId || !isDataConfigured) {
-      setToast(DATA_NOT_CONFIGURED_MESSAGE)
-      return
-    }
-    if (!window.confirm(t('Supprimer définitivement votre compte et toutes vos données AWS ?', 'Permanently delete your account and all AWS data?'))) return
-    setDeleting(true)
-    try {
-      const { errors } = await client.mutations.deleteAccount({ ownerId: userId })
-      if (errors?.length) throw new Error(errors[0].message)
-      signOut()
-    } catch (err) {
-      setToast(formatAmplifyError(err, 'Impossible de supprimer le compte.'))
-    } finally {
-      setDeleting(false)
-    }
-  }
-  return <><Page label={t('Espace personnel', 'Personal workspace')} title={t('Paramètres', 'Settings')} text={t('Gérez votre profil Cognito et vos préférences.', 'Manage your Cognito profile and preferences.')} /><div className="grid gap-4 lg:grid-cols-2">
+  return <><Page label={t('Espace personnel', 'Personal workspace')} title={t('Paramètres', 'Settings')} text={t('Gérez votre profil de démonstration et les préférences conservées dans ce navigateur.', 'Manage your demo profile and the preferences saved in this browser.')} /><div className="grid gap-4 lg:grid-cols-2">
     <section className={`${card} space-y-4 p-5`}><h2 className="border-b border-line pb-3 font-display text-3xl">{t('Apparence et langue', 'Appearance and language')}</h2><label className="block text-sm font-medium" htmlFor="workspace-language">{t('Langue de l’interface', 'Interface language')}</label><select id="workspace-language" aria-describedby="language-scope" className={input} value={locale} onChange={(e) => { setLocale(e.target.value === 'en' ? 'en' : 'fr'); setToast('') }}><option lang="fr" value="fr">Français</option><option lang="en" value="en">English</option></select><p id="language-scope" className="text-sm leading-6 text-muted">{t('Ce réglage s’applique à la navigation, aux paramètres et à l’espace Notes et Graphe. Les autres écrans et le contenu des notes restent inchangés.', 'This setting applies to navigation, settings and the Notes and Graph workspace. Other screens and note contents are unchanged.')}</p><Button variant="outline" aria-pressed={dark} onClick={() => configure({ dark: !dark })}>{dark ? t('Activer le thème clair', 'Use light theme') : t('Activer le thème sombre', 'Use dark theme')}</Button></section>
-    <form className={`${card} space-y-3 p-5`} onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); const next = String(data.get('name')).trim(); if (!next) return; configure({ name: next }); setToast(t('Nom affiché mis à jour.', 'Display name updated.')) }}><h2 className="border-b border-line pb-3 font-display text-3xl">{t('Profil Cognito', 'Cognito Profile')}</h2><Field name="name" label={t('Nom affiché', 'Display name')} defaultValue={name} required /><label className="block text-sm font-medium">{t('E-mail Cognito', 'Cognito email')}<input readOnly type="email" className={`${input} mt-1 bg-soft text-muted`} value={email} /></label><div className="flex flex-wrap gap-2"><Button type="submit">{t('Enregistrer', 'Save')}</Button><Button type="button" variant="outline" onClick={() => signOut()}><LogOut size={16} /> {t('Se déconnecter', 'Sign out')}</Button></div><Toast text={toast} /></form>
+    <form className={`${card} space-y-3 p-5`} onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); const next = String(data.get('name')).trim(); if (!next) return; configure({ name: next }); setEmail(String(data.get('email')).trim()); setToast(t('Profil enregistré dans ce navigateur.', 'Profile saved in this browser.')) }}><h2 className="border-b border-line pb-3 font-display text-3xl">{t('Profil', 'Profile')}</h2><Field name="name" label={t('Nom affiché', 'Display name')} defaultValue={name} required /><label className="block text-sm font-medium">{t('E-mail de démonstration', 'Demo email')}<input name="email" type="email" className={`${input} mt-1`} defaultValue={email} /></label><Button type="submit">{t('Enregistrer', 'Save')}</Button><Toast text={toast} /></form>
     <SourceSettings />
-    <section className={`${card} space-y-3 p-5`}><h2 className="flex items-center gap-2 border-b border-line pb-3 font-display text-3xl"><Lock size={19} /> {t('Confidentialité', 'Privacy')}</h2><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={privateMode} onChange={(e) => setPrivate(e.target.checked)} /> {t('Masquer les aperçus des notes dans la liste', 'Hide note previews in the list')}</label><p className="text-sm text-muted">{t('Vos notes, compétences et documents sont stockés dans votre espace AWS Amplify personnel isolé par propriétaire (owner auth).', 'Your notes, skills and documents are stored in your private AWS Amplify workspace isolated by owner auth.')}</p><Button variant="outline" disabled={deleting} onClick={() => { void deleteMyAccount() }}>{deleting ? t('Suppression…', 'Deleting…') : t('Supprimer mon compte AWS', 'Delete my AWS account')}</Button></section>
-    <section className={`${card} space-y-3 p-5 lg:col-span-2`}><h2 className="border-b border-line pb-3 font-display text-3xl">{t('Outils', 'Tools')}</h2><div className="flex flex-wrap gap-2"><Button asChild variant="ghost"><Link to="/onboarding">{t('Prise en main', 'Getting started')}</Link></Button><Button asChild variant="ghost"><Link to="/kit">{t('Kit d’interface', 'Interface kit')}</Link></Button></div></section>
+    <section className={`${card} space-y-3 p-5`}><h2 className="flex items-center gap-2 border-b border-line pb-3 font-display text-3xl"><Lock size={19} /> {t('Confidentialité', 'Privacy')}</h2><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={privateMode} onChange={(e) => setPrivate(e.target.checked)} /> {t('Masquer les aperçus des notes dans la liste', 'Hide note previews in the list')}</label><p className="text-sm text-muted">{t('Les notes et les documents restent dans ce navigateur. Aucun envoi ni synchronisation en ligne.', 'Notes and documents stay in this browser. Nothing is sent or synced online.')}</p></section>
+    <section className={`${card} space-y-3 p-5 lg:col-span-2`}><h2 className="border-b border-line pb-3 font-display text-3xl">{t('Démonstration', 'Demo')}</h2><div className="flex flex-wrap gap-2"><Button asChild variant="ghost"><Link to="/connexion">{t('Connexion démo', 'Demo sign-in')}</Link></Button><Button asChild variant="ghost"><Link to="/onboarding">{t('Prise en main', 'Getting started')}</Link></Button><Button asChild variant="ghost"><Link to="/kit">{t('Kit d’interface', 'Interface kit')}</Link></Button></div></section>
   </div></>
 }
 

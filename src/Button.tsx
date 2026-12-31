@@ -5,9 +5,9 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react'
 const variants = cva('inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors disabled:opacity-50', {
   variants: {
     variant: {
-      default: 'bg-ink text-canvas hover:bg-muted',
-      outline: 'border border-line bg-panel text-ink hover:bg-soft',
-      ghost: 'text-muted hover:bg-soft hover:text-ink',
+      default: 'bg-action text-on-action hover:bg-action-hover focus-visible:outline-brand',
+      outline: 'border border-line bg-panel text-brand hover:border-brand hover:bg-tint',
+      ghost: 'text-muted hover:bg-tint hover:text-brand',
     },
   },
   defaultVariants: { variant: 'default' },

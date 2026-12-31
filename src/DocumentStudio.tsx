@@ -9,7 +9,7 @@ import Button from './Button'
 import { useCareer } from '@client/career'
 import { accents, blankJob, cvSections, designOf, docBase, documentDate, getSectionTitle as sectionName, importCareer, itemPeriod, newId, statuses, templates, useDocuments, useDocumentStorage, visibleSections, type DocumentRecord, type DocType, type Item, type Job, type SectionId, type Style, type Template } from '@client/documents'
 import { CvDesignPanel, LocalImageInput, Toggle } from './CvDesign'
-import CvPaper from './CvPaper'
+import CvPaper, { paperMetrics } from './CvPaper'
 import { draftFromText, readResume } from '@core/documentImport'
 
 const frame = 'rounded-xl border border-line bg-panel'
@@ -22,7 +22,7 @@ const contact = (doc: DocumentRecord) => [doc.location, doc.email, doc.phone, do
 
 function StudioNav() {
   return <nav aria-label="Espace candidatures" className="mb-8 flex flex-wrap gap-x-6 border-b border-line">
-    {[['Mes CV', '/cv'], ['Mes lettres', '/lettres'], ['Suivi des candidatures', '/candidatures']].map(([label, to]) => <NavLink key={to} to={to} className={({ isActive }) => `flex min-h-12 items-center border-b-2 text-sm font-medium ${isActive ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{label}</NavLink>)}
+    {[['Mes CV', '/cv'], ['Mes lettres', '/lettres'], ['Suivi des candidatures', '/candidatures']].map(([label, to]) => <NavLink key={to} to={to} className={({ isActive }) => `flex min-h-12 items-center border-b-2 text-sm font-semibold ${isActive ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-brand'}`}>{label}</NavLink>)}
   </nav>
 }
 
@@ -40,16 +40,15 @@ function Thumbnail({ template, accent, letter = false }: { template: Template; a
 export function DocumentsLibrary({ type }: { type: DocType }) {
   const { docs, save } = useDocuments()
   const storageError = useDocumentStorage((state) => state.error)
-  const storageMessage = useDocumentStorage((state) => state.message)
   const name = useCareer((state) => state.name)
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [importError, setImportError] = useState('')
   const documents = docs.filter((doc) => doc.type === type).sort((a, b) => b.updated - a.updated)
-  async function create() {
+  function create() {
     const doc = docBase(type, name)
-    await save(doc)
+    save(doc)
     navigate(`${home(type)}/${doc.id}`)
   }
   async function importCv(file: File) {
@@ -62,7 +61,7 @@ export function DocumentsLibrary({ type }: { type: DocType }) {
         throw new Error(/^(Le fichier|Formats acceptés|Importez un PDF)/.test(message) ? message : 'Impossible de lire ce fichier. Vérifie qu’il est valide et non protégé par un mot de passe.')
       }
       const doc = draftFromText(file.name, text)
-      await save(doc)
+      save(doc)
       navigate(`/cv/${doc.id}`, { state: { imported: true } })
     } catch (error) { setImportError(error instanceof Error ? error.message : 'Import impossible.') }
     finally { setBusy(false) }
@@ -74,12 +73,12 @@ export function DocumentsLibrary({ type }: { type: DocType }) {
     <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-3xl tracking-tight">Vos documents</h2><p className="text-sm text-muted">{documents.length} document{documents.length !== 1 ? 's' : ''}</p></div>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {documents.map((doc) => <Link key={doc.id} to={`${home(type)}/${doc.id}`} className={`${frame} group min-w-0 overflow-hidden transition-colors hover:border-brand`}>
-        <div className="grid h-[200px] place-items-center border-b border-line bg-soft px-[31%] py-4"><Thumbnail template={doc.style.template} accent={doc.style.accent} letter={type === 'letter'} /></div>
+        <div className="grid h-[200px] place-items-center border-b border-line px-[31%] py-4" style={{ background: `color-mix(in srgb, ${doc.style.accent} 13%, var(--panel))` }}><Thumbnail template={doc.style.template} accent={doc.style.accent} letter={type === 'letter'} /></div>
         <div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold">{doc.title || (type === 'resume' ? 'CV sans titre' : 'Lettre sans titre')}</h3><p className="mt-1 text-sm text-muted">{stamp.format(doc.updated)} · {templates.find(({ id }) => id === doc.style.template)?.name}</p></div><ArrowUpRight size={17} className="shrink-0 text-muted group-hover:text-brand" /></div>
       </Link>)}
-      <button onClick={create} className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line p-5 text-sm font-medium text-muted transition-colors hover:border-brand hover:bg-soft hover:text-ink"><span className="grid size-11 place-items-center rounded-full border border-line bg-panel"><Plus size={19} strokeWidth={1.6} /></span>{type === 'resume' ? 'Créer un CV' : 'Créer une lettre'}</button>
+      <button onClick={create} className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-brand/50 bg-tint/55 p-5 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-tint"><span className="grid size-11 place-items-center rounded-full bg-action text-on-action"><Plus size={19} strokeWidth={1.6} /></span>{type === 'resume' ? 'Créer un CV' : 'Créer une lettre'}</button>
     </div>
-    <p className="mt-6 text-sm leading-6 text-muted" role="status">{storageError ? (storageMessage || 'Sauvegarde Amplify indisponible. Exporte tes documents pour garder une copie.') : 'Synchronisé automatiquement avec votre espace AWS Amplify (CVDocument / CVVersion).'}</p>
+    <p className="mt-6 text-sm leading-6 text-muted" role="status">{storageError ? 'Sauvegarde locale indisponible. Exporte tes documents pour garder une copie.' : 'Sauvegarde automatique dans ce navigateur, sans synchronisation entre appareils.'}</p>
   </>
 }
 
@@ -90,7 +89,7 @@ function TextField({ label, value, change, type = 'text', placeholder, multiline
 }
 
 function Accordion({ title, children, initial }: { title: string; children: ReactNode; initial?: boolean }) {
-  return <details open={initial || undefined} className="group rounded-lg border border-line"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" /></summary><div className="space-y-3 border-t border-line p-3">{children}</div></details>
+  return <details open={initial || undefined} className="group rounded-lg border border-line"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-brand hover:bg-tint group-open:bg-tint [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={16} className="shrink-0 text-brand transition-transform group-open:rotate-180" /></summary><div className="space-y-3 border-t border-line p-3">{children}</div></details>
 }
 
 function ContactEditor({ doc, patch }: { doc: DocumentRecord; patch: (patch: Partial<DocumentRecord>) => void }) {
@@ -211,12 +210,12 @@ function StyleEditor({ doc, patch }: { doc: DocumentRecord; patch: (patch: Parti
 }
 
 function LetterPaper({ doc, printing = false }: { doc: DocumentRecord; printing?: boolean }) {
-  const { template, font, density, paper, accent } = doc.style
+  const { template, font, density, accent } = doc.style
   const gap = density === 'compact' ? 'space-y-3' : 'space-y-5'
-  const padding = density === 'compact' ? 'p-4 sm:p-6' : 'p-5 sm:p-9'
-  return <article aria-label="Aperçu de la lettre" lang={doc.language} style={{ '--doc-accent': accent } as CSSProperties} className={`break-words bg-white text-[#282923] ${font === 'serif' ? 'font-display' : font === 'mono' ? 'font-mono' : 'font-sans'} ${printing ? '' : `mx-auto w-full max-w-[720px] border border-[#e1dfd6] shadow-[0_6px_22px_#29261b0c] ${paper === 'A4' ? 'aspect-[210/297]' : 'aspect-[8.5/11]'}`} ${padding} ${gap}`}>
+  const { width, height, marginX, marginY } = paperMetrics(doc)
+  return <article aria-label="Aperçu de la lettre" lang={doc.language} style={{ '--doc-accent': accent, ...(printing ? {} : { width: `${width}mm`, minHeight: `${height}mm`, padding: `${marginY}mm ${marginX}mm` }) } as CSSProperties} className={`bg-white text-[#282923] [overflow-wrap:anywhere] ${font === 'serif' ? 'font-display' : font === 'mono' ? 'font-mono' : 'font-sans'} ${gap}`}>
     <header className={`break-inside-avoid border-b border-[#dbd9cf] pb-4 ${template === 'editorial' ? 'text-center' : ''} ${template === 'ligne' ? 'rounded-sm bg-[var(--doc-accent)] px-4 pt-4 text-white print:[print-color-adjust:exact]' : ''}`}>
-      <h2 className="text-[clamp(1.65rem,3vw,2.45rem)] leading-[1.04] font-semibold tracking-tight">{doc.name || (doc.language === 'fr' ? 'Votre nom' : 'Your name')}</h2>
+      <h2 className="text-[32px] leading-[1.04] font-semibold tracking-tight">{doc.name || (printing ? '' : doc.language === 'fr' ? 'Votre nom' : 'Your name')}</h2>
       {doc.role && <p className={`mt-1 text-sm font-semibold ${template === 'ligne' ? 'text-white' : 'text-[var(--doc-accent)]'}`}>{doc.role}</p>}
       {contact(doc).length > 0 && <p className={`mt-2 text-sm leading-5 ${template === 'ligne' ? 'text-white' : 'text-[#605f54]'}`}>{contact(doc).join(' · ')}</p>}
     </header>
@@ -228,6 +227,40 @@ function LetterPaper({ doc, printing = false }: { doc: DocumentRecord; printing?
       <div>{doc.closing && <p>{doc.closing}</p>}{doc.name && <p className="mt-2 font-semibold">{doc.name}</p>}</div>
     </div>
   </article>
+}
+
+function SheetPreview({ doc, expanded }: { doc: DocumentRecord; expanded: boolean }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+  const paper = paperMetrics(doc)
+  const [scale, setScale] = useState(.5)
+  const [overflow, setOverflow] = useState(false)
+  const [actual, setActual] = useState(false)
+  const Paper = doc.type === 'resume' ? CvPaper : LetterPaper
+  const manualBreak = doc.type === 'resume' && doc.order.some((id) => doc.sectionSettings?.[id]?.breakBefore && !doc.sectionSettings[id]?.hidden && (id === 'profil' ? doc.summary.trim() : visibleSections(doc).some((section) => section.id === id)))
+  useEffect(() => {
+    const frame = stage.current, page = sheet.current
+    if (!frame || !page) return
+    const update = () => {
+      if (frame.clientWidth > 0) setScale(Math.min(1, frame.clientWidth / (paper.width * 96 / 25.4) - .003))
+      setOverflow(page.offsetHeight > paper.height * 96 / 25.4 + 2)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(frame)
+    observer.observe(page)
+    update()
+    return () => observer.disconnect()
+  }, [paper.width, paper.height])
+  return <section aria-label="Aperçu en direct" className={`${frame} min-w-0 overflow-hidden bg-soft min-[1180px]:sticky min-[1180px]:top-20 min-[1180px]:max-h-[calc(100dvh-6rem)] min-[1180px]:overflow-auto ${expanded ? '' : 'hidden min-[1180px]:block'}`}>
+    <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-3 py-1 sm:px-4">
+      <div className="py-1"><p className="text-sm font-semibold text-ink">Aperçu en direct</p><p className="text-sm text-muted">{doc.style.paper === 'A4' ? 'A4' : 'US Letter'} · {paper.width} × {paper.height} mm</p></div>
+      <div className="flex gap-1"><Button variant={!actual ? 'default' : 'ghost'} aria-pressed={!actual} className="px-2.5" onClick={() => setActual(false)}>Ajuster</Button><Button variant={actual ? 'default' : 'ghost'} aria-pressed={actual} className="px-2.5" onClick={() => setActual(true)}>100 %</Button></div>
+    </div>
+    {(manualBreak || overflow) && <p role="status" className="border-b border-line bg-clay-soft px-4 py-2 text-sm text-clay">{manualBreak ? 'Des sauts de page sont définis. Consultez les pages définitives dans le dialogue PDF.' : 'Le contenu dépasse une feuille. Le navigateur répartira le document sur plusieurs pages.'}</p>}
+    <div className="bg-[radial-gradient(circle_at_1px_1px,var(--line)_1px,transparent_0)] bg-[length:14px_14px] p-3 sm:p-4">
+      <div ref={stage} className="min-w-0 overflow-auto p-px"><div ref={sheet} className={`${actual ? '' : 'mx-auto'} w-fit shadow-[0_0_0_1px_#c9c3b7,0_8px_24px_#29261b1c]`} style={{ zoom: actual ? 1 : Math.max(.05, scale) }}><Paper doc={doc} /></div></div>
+    </div>
+  </section>
 }
 
 function exportText(doc: DocumentRecord) {
@@ -249,38 +282,57 @@ export function DocumentEditor({ type }: { type: DocType }) {
   const location = useLocation()
   const { docs, update, save, remove, history, undo, redo } = useDocuments()
   const storageError = useDocumentStorage((state) => state.error)
-  const storageMessage = useDocumentStorage((state) => state.message)
   const doc = docs.find((item) => item.id === id && item.type === type)
   const navigate = useNavigate()
   const [tab, setTab] = useState<EditorTab>('content')
   const [preview, setPreview] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  const [printError, setPrintError] = useState('')
   useEffect(() => { setTab('content'); setPreview(false) }, [id])
-  if (!doc) return <><StudioTitle title="Document introuvable" subtitle="Ce document n’est pas disponible dans votre espace Amplify." /><Button asChild><Link to={home(type)}>Retour à {type === 'resume' ? 'mes CV' : 'mes lettres'}</Link></Button></>
+  if (!doc) return <><StudioTitle title="Document introuvable" subtitle="Ce brouillon n’est pas disponible dans ce navigateur." /><Button asChild><Link to={home(type)}>Retour à {type === 'resume' ? 'mes CV' : 'mes lettres'}</Link></Button></>
   const design = designOf(doc)
+  const paper = paperMetrics(doc)
+  const numbered = type === 'resume' && design.footerPage
   const Paper = type === 'resume' ? CvPaper : LetterPaper
   const patch = (change: Partial<DocumentRecord>) => update(doc.id, change)
-  const duplicate = async () => {
+  const openPrint = async () => {
+    setPrinting(true)
+    setPrintError('')
+    const title = document.title
+    try {
+      await Promise.allSettled([document.fonts.load('400 14px Inter'), document.fonts.load('500 28px Newsreader'), document.fonts.load('700 28px Inter'), document.fonts.load('700 28px Newsreader')])
+      document.title = doc.title.trim() || 'SIRA'
+      window.print()
+    } catch {
+      setPrintError('Impossible d’ouvrir le dialogue PDF. Essayez depuis un navigateur qui autorise l’impression.')
+    } finally {
+      document.title = title
+      setPrinting(false)
+    }
+  }
+  const duplicate = () => {
     const copy = { ...doc, id: newId(), title: `${doc.title || 'Document'} — copie`, updated: Date.now() }
-    await save(copy)
+    save(copy)
     navigate(`${home(type)}/${copy.id}`)
   }
-  const matchLetter = async () => {
+  const matchLetter = () => {
     const letter = { ...docBase('letter', doc.name, doc.style), title: `Lettre · ${doc.title || doc.role || 'Candidature'}`, email: doc.email, phone: doc.phone, location: doc.location, website: doc.website, role: doc.role, language: doc.language, ...(doc.language === 'en' ? { greeting: 'Dear Hiring Team,', closing: 'Kind regards,' } : {}) }
-    await save(letter)
+    save(letter)
     navigate(`/lettres/${letter.id}`)
   }
   return <>
-    <div className="mb-6 min-w-0"><p className="text-sm font-medium text-brand">{type === 'resume' ? 'Éditeur de CV' : 'Éditeur de lettre'}</p><h1 className="mt-2 font-display text-4xl leading-tight tracking-tight break-words sm:text-5xl">{doc.title || 'Sans titre'}</h1><p role="status" className="mt-1 text-sm text-muted">{storageError ? (storageMessage || 'Sauvegarde Amplify indisponible. Exporte le document pour garder une copie.') : 'Sauvegarde automatique dans votre espace AWS Amplify.'}</p></div>
+    <div className="mb-5 min-w-0 rounded-2xl border border-line bg-gradient-to-br from-tint via-panel to-clay-soft p-4 sm:px-6 sm:py-5"><p className="inline-flex items-center gap-2 text-sm font-semibold text-brand"><FileText size={17} />{type === 'resume' ? 'Studio CV' : 'Studio de lettre'}</p><h1 className="mt-2 font-display text-4xl leading-tight tracking-tight break-words sm:text-5xl">{doc.title || 'Sans titre'}</h1><p role="status" className="mt-1 text-sm text-muted">{storageError ? 'Sauvegarde indisponible. Exporte le document pour garder une copie.' : 'Sauvegarde automatique dans ce navigateur.'}</p></div>
     {location.state?.imported && <p className="mb-4 rounded-lg border border-line bg-soft p-3 text-sm text-muted">Texte importé dans un nouveau CV. Vérifie l’ordre des rubriques et les coordonnées : la mise en page d’origine n’est pas reprise.</p>}
     <div className={`${frame} mb-4 flex flex-wrap items-center justify-between gap-2 p-2 min-[1180px]:sticky min-[1180px]:top-2 min-[1180px]:z-20`}>
       <div className="flex flex-wrap items-center gap-1"><Button asChild variant="ghost"><Link to={home(type)}><ArrowLeft size={16} /> {titleFor(type)}</Link></Button>
-        <nav aria-label="Panneau d’édition" className="flex flex-wrap gap-1">{([['content', 'Contenu'], ['design', type === 'resume' ? 'Personnaliser' : 'Design']] as const).map(([value, title]) => <Button key={value} variant="ghost" aria-pressed={tab === value} className={`px-2.5 ${tab === value ? 'bg-tint text-ink' : ''}`} onClick={() => { setTab(value); setPreview(false) }}>{title}</Button>)}</nav>
+        <nav aria-label="Panneau d’édition" className="flex flex-wrap gap-1 rounded-lg bg-soft p-1">{([['content', 'Contenu'], ['design', type === 'resume' ? 'Personnaliser' : 'Design']] as const).map(([value, title]) => <Button key={value} variant={tab === value ? 'default' : 'ghost'} aria-pressed={tab === value} className="px-2.5" onClick={() => { setTab(value); setPreview(false) }}>{title}</Button>)}</nav>
       </div>
       <div className="flex flex-wrap items-center gap-1"><select aria-label="Changer de document" value={doc.id} className={`${field} max-w-36`} onChange={(e) => navigate(`${home(type)}/${e.target.value}`)}>{docs.filter((item) => item.type === type).map((item) => <option key={item.id} value={item.id}>{item.title || 'Sans titre'}</option>)}</select>
         <Button variant="ghost" aria-label="Annuler la dernière modification" title="Annuler" className="w-11 px-0" disabled={!history[doc.id]?.past.length} onClick={() => undo(doc.id)}><Undo2 size={17} /></Button>
         <Button variant="ghost" aria-label="Rétablir la modification" title="Rétablir" className="w-11 px-0" disabled={!history[doc.id]?.next.length} onClick={() => redo(doc.id)}><Redo2 size={17} /></Button>
-        <Button onClick={() => window.print()}><Download size={17} /> Exporter en PDF</Button></div>
+        <Button variant="outline" className="border-clay/45 bg-clay-soft text-clay hover:border-clay hover:bg-clay-soft" disabled={printing} onClick={() => void openPrint()}><Download size={17} /> {printing ? 'Préparation…' : 'Exporter en PDF'}</Button></div>
     </div>
+    <p className="mb-4 text-sm text-muted" role={printError ? 'alert' : undefined}>{printError || (numbered ? 'Numérotation SIRA activée. Dans le dialogue PDF, décochez les en-têtes et pieds de page du navigateur pour ne garder que cette numérotation.' : 'Dans le dialogue, choisissez « Enregistrer au format PDF ». Gardez les marges par défaut : SIRA réserve ses propres marges, sans titre, URL, date ni numéro ajoutés par le navigateur.')}</p>
     <div className="mb-4 flex flex-wrap gap-2 min-[1180px]:hidden"><Button variant={preview ? 'outline' : 'default'} aria-pressed={!preview} onClick={() => setPreview(false)}>Modifier</Button><Button variant={preview ? 'default' : 'outline'} aria-pressed={preview} onClick={() => setPreview(true)}>Voir l’aperçu</Button></div>
     <div className={`grid items-start gap-5 ${type === 'resume' && tab === 'design' ? 'min-[1180px]:grid-cols-[minmax(400px,46%)_minmax(0,1fr)]' : 'min-[1180px]:grid-cols-[minmax(290px,350px)_minmax(0,1fr)]'}`}>
       <section aria-label="Réglages du document" className={`${frame} min-w-0 ${preview ? 'hidden min-[1180px]:block' : ''}`}>
@@ -292,9 +344,18 @@ export function DocumentEditor({ type }: { type: DocType }) {
           {type === 'resume' && <Button variant="ghost" onClick={matchLetter}><Mail size={15} /> Créer une lettre assortie</Button>}<Button variant="ghost" onClick={duplicate}><Copy size={15} /> Dupliquer</Button><Button variant="ghost" onClick={() => exportText(doc)}><Download size={15} /> Exporter en texte</Button><Button variant="ghost" onClick={() => { if (window.confirm('Supprimer ce brouillon ?')) { remove(doc.id); navigate(home(type)) } }}><Trash2 size={15} /> Supprimer</Button>
         </div></details>
       </section>
-      <section aria-label="Aperçu en direct" className={`${frame} min-w-0 bg-soft min-[1180px]:sticky min-[1180px]:top-20 min-[1180px]:max-h-[calc(100dvh-6rem)] min-[1180px]:overflow-auto ${preview ? '' : 'hidden min-[1180px]:block'}`}><div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-soft px-4 py-3"><span className="text-sm font-medium">Aperçu en direct</span><span className="text-sm text-muted">{doc.style.paper === 'A4' ? 'A4' : 'US Letter'} · {templates.find(({ id }) => id === doc.style.template)?.name}</span></div><div className="p-2 sm:p-4 xl:p-6"><Paper doc={doc} /></div></section>
+      <SheetPreview key={doc.id} doc={doc} expanded={preview} />
     </div>
-    {createPortal(<div id="sira-print-document" className="hidden print:block"><style>{`@page { size: ${doc.style.paper}; margin: ${type === 'resume' ? Math.max(design.marginY, design.footerPage ? 10 : 6) : 14}mm ${type === 'resume' ? design.marginX : 14}mm; ${type === 'resume' && design.footerPage ? '@bottom-right { content: counter(page); color: #282923; font: 10pt sans-serif; }' : ''} }`}</style><Paper doc={doc} printing /></div>, document.body)}
+    {createPortal(<div id="sira-print-document" className="hidden print:block">
+      <style>{`@page { size: ${paper.width}mm ${paper.height}mm; margin: ${numbered ? `${paper.marginY}mm ${paper.marginX}mm` : '0'}; ${numbered ? '@bottom-right { content: counter(page); color: #282923; font: 10pt sans-serif; }' : ''} }`}</style>
+      {numbered ? <Paper doc={doc} printing /> :
+        // Leave the browser's page margin empty; the document supplies its own repeated gutters.
+        <table role="presentation" className="w-full table-fixed border-collapse">
+          <thead aria-hidden="true" className="break-inside-avoid"><tr><td style={{ height: `${paper.marginY}mm` }} /></tr></thead>
+          <tbody><tr><td style={{ paddingInline: `${paper.marginX}mm` }}><Paper doc={doc} printing /></td></tr></tbody>
+          <tfoot aria-hidden="true" className="break-inside-avoid"><tr><td style={{ height: `${paper.marginY}mm` }} /></tr></tfoot>
+        </table>}
+    </div>, document.body)}
   </>
 }
 
