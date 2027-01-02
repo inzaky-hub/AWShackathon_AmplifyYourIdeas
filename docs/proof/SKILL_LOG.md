@@ -20,3 +20,37 @@
 - **Vérification** : requête HTTP vers `http://localhost:5173/`
   - **Résultat réel** : HTTP `200`.
 - **Limites appliquées** : aucune migration écrite, aucun écran rebranché, aucun déploiement effectué, aucun `--force`, aucune suppression effectuée.
+
+## 2027-01-02
+
+- **Tâche** : correction du nom d'application Gen 3, déplacement des fichiers de corrélation, application locale de la migration, puis preuve d'isolation RLS entre deux utilisateurs temporaires.
+- **Références du skill `aws-amplify` lues** :
+  - `references/backend-local-run.md`
+  - `references/backend-local-dev-server.md`
+  - `references/backend-migrations-create.md`
+  - `references/backend-migrations-applied.md`
+  - `references/backend-auth-grants-rls.md`
+  - `references/backend-auth-users.md`
+  - `references/backend-auth-data-api.md`
+- **Modification** : `amplify.jsonc`
+  - Remplacement de `name` et `appName` par `sira`.
+- **Commande** : `aws amplifygen3 local run`
+  - **Résultat réel** : le backend a détecté `amplify.jsonc changed` et a redémarré avec la configuration mise à jour. Le backend local est resté sur `http://localhost:3001` et le serveur Vite sur `http://localhost:5173`.
+  - Lors du premier redémarrage, Vite a ensuite échoué avec `EBUSY` sur le fichier SQL encore situé à la racine. Le fichier a été déplacé dans `migrations/`, puis le démarrage a été relancé.
+- **Déplacements** :
+  - `20261231000000_correlation.sql` → `migrations/20261231000000_correlation.sql`
+  - `correlation.ts` → `core/correlation.ts`
+- **Commande** : `aws amplifygen3 local migration apply`
+  - **Résultat réel** : succès (`ok: true`), `applied: 1`, `skipped: 0`, `total: 1`.
+- **Commande** : `aws amplifygen3 local status`
+  - **Résultat réel** : backend `running`; `gateway`, `db` et `auth` en état `healthy`.
+- **Preuve RLS/Data API** :
+  - Création de deux utilisateurs locaux temporaires, authentification séparée de chacun et récupération de JWT propres.
+  - L'utilisateur A a créé une ligne `evidence`.
+  - Avec le JWT de l'utilisateur B :
+    - lecture filtrée sur la ligne A : résultat `[]` ;
+    - modification filtrée sur la ligne A : résultat `[]` ;
+    - suppression filtrée sur la ligne A : résultat `[]`.
+  - Avec le JWT de l'utilisateur A : la ligne créée est toujours lisible et conserve son contenu initial.
+  - Les deux utilisateurs temporaires ont ensuite été supprimés.
+- **Limites appliquées** : aucune migration supplémentaire, aucun écran rebranché, aucun déploiement, aucun `--force`, aucune suppression de données applicatives hors nettoyage des utilisateurs temporaires.

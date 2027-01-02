@@ -6,3 +6,6 @@
 | Démarrage du backend local | [capture](02-local-init.png) |
 | Stack locale « healthy » | [capture](03-local-run.png) |
 | Détail des commandes | [journal](SKILL_LOG.md) |
+| Skill lu pour la migration | [capture](04-skill-migration.png) |
+| Migration appliquée | [capture](05-migration.png) |
+| Isolation entre deux utilisateurs | [capture](06-isolation.png) |
