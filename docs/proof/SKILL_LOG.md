@@ -1,4 +1,4 @@
-# Skill log
+﻿# Skill log
 
 ## 2026-12-31
 
@@ -20,12 +20,3 @@
 - **Vérification** : requête HTTP vers `http://localhost:5173/`
   - **Résultat réel** : HTTP `200`.
 - **Limites appliquées** : aucune migration écrite, aucun écran rebranché, aucun déploiement effectué, aucun `--force`, aucune suppression effectuée.
-
-# Preuves d'utilisation du skill aws-amplify (Gen 3)
-
-| Étape | Preuve |
-|---|---|
-| Lecture du skill | [capture](01-skill-lu.png) |
-| Initialisation du backend local | [capture](02-local-init.png) |
-| Stack locale « healthy » | [capture](03-local-run.png) |
-| Détail des commandes | [journal](SKILL_LOG.md) |
