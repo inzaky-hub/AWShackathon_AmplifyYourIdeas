@@ -8,4 +8,4 @@
 | Détail des commandes | [journal](SKILL_LOG.md) |
 | Skill lu pour la migration | [capture](04-skill-migration.png) |
 | Migration appliquée | [capture](05-migration.png) |
-| Isolation entre deux utilisateurs | [capture](06-isolation.png) |
+| Isolation entre deux utilisateurs (valeurs vides = aucune ligne accessible) | [capture](06-isolation.png) |
