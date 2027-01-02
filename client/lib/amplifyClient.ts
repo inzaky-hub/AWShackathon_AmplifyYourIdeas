@@ -1,14 +1,11 @@
 import { generateClient } from 'aws-amplify/data'
-import outputs from '../../amplify_outputs.json'
 
-const rawOutputs = outputs as Record<string, unknown>
-
-export const isAuthConfigured = Boolean(rawOutputs && rawOutputs.auth)
-export const isDataConfigured = Boolean(rawOutputs && rawOutputs.data)
-export const isStorageConfigured = Boolean(rawOutputs && rawOutputs.storage)
+export const isAuthConfigured = false
+export const isDataConfigured = false
+export const isStorageConfigured = false
 
 export const DATA_NOT_CONFIGURED_MESSAGE =
-  'Le backend Amplify Data n’est pas encore configuré dans amplify_outputs.json. Exécutez « npx ampx sandbox » pour générer les identifiants AWS.'
+  'Le backend Amplify Data n’est pas encore disponible.'
 
 // Types alignés exactement sur amplify/data/resource.ts (sans importer les ressources Node/CDK côté navigateur).
 export type ProofType = 'markdown' | 'photo' | 'github' | 'zip' | 'manual'

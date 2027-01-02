@@ -54,3 +54,27 @@
   - Avec le JWT de l'utilisateur A : la ligne créée est toujours lisible et conserve son contenu initial.
   - Les deux utilisateurs temporaires ont ensuite été supprimés.
 - **Limites appliquées** : aucune migration supplémentaire, aucun écran rebranché, aucun déploiement, aucun `--force`, aucune suppression de données applicatives hors nettoyage des utilisateurs temporaires.
+
+## 2027-01-02
+
+- **Tâche** : remplacement de l'authentification Amplify Gen 2 côté navigateur par une authentification Amplify Gen 3 par e-mail et mot de passe, avec inscription nom/prénom, connexion, déconnexion et routes protégées.
+- **Références du skill `aws-amplify` lues** :
+  - `references/backend-auth-signup-email.md`
+  - `references/backend-auth-signin.md`
+- **Changements** :
+  - suppression de `Authenticator`, de la configuration `aws-amplify` depuis `amplify_outputs.json` et du chargement du fichier de sorties Gen 2 ;
+  - création d'un écran d'authentification personnalisé dans le style actuel ;
+  - protection des routes applicatives ;
+  - ajout de la déconnexion depuis la navigation ;
+  - remplacement des écrans dépendants des données, de l'administration et de l'IA par un état « Bientôt disponible » ;
+  - suppression de `amplify_outputs.json` du frontend.
+- **Commande** : `npm run build`
+  - **Résultat réel** : succès, avec génération de `dist/`.
+- **Commande** : `aws amplifygen3 local status`
+  - **Résultat réel** : backend local `running` ; services `gateway`, `db` et `auth` `healthy`.
+- **Preuves locales d'authentification** :
+  - inscription par e-mail avec nom/prénom : succès ;
+  - déconnexion : succès ;
+  - mauvais mot de passe : refusé ;
+  - reconnexion avec le mot de passe correct : succès.
+- **Limites appliquées** : aucune donnée applicative rebranchée, aucun écran admin rebranché, aucune fonctionnalité IA rebranchée, aucun déploiement effectué, aucun commit créé.

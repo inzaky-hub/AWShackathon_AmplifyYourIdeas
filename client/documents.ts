@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { kinds, useCareer, type Kind } from './career'
-import { client, DATA_NOT_CONFIGURED_MESSAGE, formatAmplifyError, isDataConfigured, parseJsonObject, type CVTemplateId } from './lib/amplifyClient'
 
 export const templates = [
   { id: 'essentiel', name: 'Essentiel', description: 'Une colonne · simple à lire' },
@@ -192,138 +191,111 @@ export const itemPeriod = (item: Item, doc: DocumentRecord) =>
 type History = { past: DocumentRecord[]; next: DocumentRecord[] }
 export type CvPreset = { id: string; name: string; style: Style; design: Partial<CvDesign>; backgroundImage?: string }
 
-const NOTE_RESUME = 'sira:resume'
-const NOTE_LETTER = 'sira:letter'
-const NOTE_JOB = 'sira:application'
-const NOTE_PRESET = 'sira:preset'
-
-const templateToAmplify = (template: Template): CVTemplateId => {
-  if (template === 'ligne') return 'compact'
-  if (template === 'atelier' || template === 'editorial') return 'modern'
-  return 'minimal'
-}
+// ---------------------------------------------------------------------------
+// useDocumentStorage — error banner store
+// ---------------------------------------------------------------------------
 
 export const useDocumentStorage = create<{ error: boolean; message: string }>(() => ({ error: false, message: '' }))
 
+// ---------------------------------------------------------------------------
+// localStorage persistence helper
+// ---------------------------------------------------------------------------
+
+type DocsState = {
+  userId: string
+  docs: DocumentRecord[]
+  jobs: Job[]
+  presets: CvPreset[]
+}
+
+function writeDocs(state: DocsState): void {
+  if (!state.userId) return
+  try {
+    const json = JSON.stringify({ docs: state.docs, jobs: state.jobs, presets: state.presets })
+    localStorage.setItem('sira-docs-' + state.userId, json)
+  } catch (err) {
+    const isQuota = err instanceof DOMException && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+    useDocumentStorage.setState({
+      error: true,
+      message: isQuota
+        ? 'Stockage local plein. Exportez vos documents.'
+        : 'Impossible d\'écrire dans le stockage local.',
+    })
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Debounce timers
+// ---------------------------------------------------------------------------
+
 const saveTimers = new Map<string, number>()
 
+// ---------------------------------------------------------------------------
+// useDocuments — main store
+// ---------------------------------------------------------------------------
+
 export const useDocuments = create<{
+  userId: string
   docs: DocumentRecord[]
   jobs: Job[]
   history: Record<string, History>
   presets: CvPreset[]
   cvDocumentId: string | null
   loading: boolean
-  hydrate: () => Promise<void>
-  addPreset: (preset: CvPreset) => Promise<void>
+  setUser: (userId: string) => void
+  hydrate: () => void
+  addPreset: (preset: CvPreset) => void
   undo: (id: string) => void
   redo: (id: string) => void
-  savePreset: (doc: DocumentRecord, name: string) => Promise<void>
-  save: (doc: DocumentRecord) => Promise<void>
+  savePreset: (doc: DocumentRecord, name: string) => void
+  save: (doc: DocumentRecord) => void
   update: (id: string, patch: Partial<DocumentRecord>) => void
-  remove: (id: string) => Promise<void>
-  saveJob: (job: Job) => Promise<void>
-  removeJob: (id: string) => Promise<void>
+  remove: (id: string) => void
+  saveJob: (job: Job) => void
+  removeJob: (id: string) => void
   reset: () => void
 }>((set, get) => ({
+  userId: '',
   docs: [],
   history: {},
   presets: [],
   jobs: [],
   cvDocumentId: null,
   loading: false,
-  hydrate: async () => {
-    if (!isDataConfigured) {
-      useDocumentStorage.setState({ error: true, message: DATA_NOT_CONFIGURED_MESSAGE })
-      return
-    }
-    set({ loading: true })
+
+  setUser: (userId) => {
+    let docs: DocumentRecord[] = []
+    let jobs: Job[] = []
+    let presets: CvPreset[] = []
     try {
-      const [versionsRes, docsRes] = await Promise.all([
-        client.models.CVVersion.list({ limit: 200 }),
-        client.models.CVDocument.list({ limit: 10 }),
-      ])
-      const firstError = versionsRes.errors?.[0]?.message || docsRes.errors?.[0]?.message
-      if (firstError) throw new Error(firstError)
-
-      const docs: DocumentRecord[] = []
-      const jobs: Job[] = []
-      const presets: CvPreset[] = []
-
-      for (const version of versionsRes.data ?? []) {
-        const snapshot = parseJsonObject(version.snapshot)
-        if (version.notes === NOTE_JOB) {
-          jobs.push({ ...(snapshot as unknown as Job), id: version.id })
-        } else if (version.notes === NOTE_PRESET) {
-          presets.push({ ...(snapshot as unknown as CvPreset), id: version.id, name: version.name })
-        } else if (version.notes === NOTE_LETTER || snapshot.type === 'letter') {
-          docs.push({ ...(snapshot as unknown as DocumentRecord), id: version.id, type: 'letter', title: version.name })
-        } else {
-          docs.push({ ...(snapshot as unknown as DocumentRecord), id: version.id, type: 'resume', title: version.name })
-        }
+      const raw = localStorage.getItem('sira-docs-' + userId)
+      if (raw) {
+        const parsed = JSON.parse(raw) as { docs?: DocumentRecord[]; jobs?: Job[]; presets?: CvPreset[] }
+        if (Array.isArray(parsed.docs)) docs = parsed.docs
+        if (Array.isArray(parsed.jobs)) jobs = parsed.jobs
+        if (Array.isArray(parsed.presets)) presets = parsed.presets
       }
-
-      docs.sort((a, b) => b.updated - a.updated)
-      useDocumentStorage.setState({ error: false, message: '' })
-      set({ docs, jobs, presets, cvDocumentId: docsRes.data?.[0]?.id ?? null, loading: false })
-    } catch (err) {
-      useDocumentStorage.setState({ error: true, message: formatAmplifyError(err, 'Impossible de charger les documents.') })
-      set({ loading: false })
+    } catch {
+      // corrupt JSON — start from empty state
     }
+    set({ userId, docs, jobs, presets })
   },
-  save: async (doc) => {
-    if (!isDataConfigured) {
-      useDocumentStorage.setState({ error: true, message: DATA_NOT_CONFIGURED_MESSAGE })
-      return
-    }
+
+  hydrate: () => {
+    set({ loading: false })
+  },
+
+  save: (doc) => {
+    const updated = { ...doc, updated: Date.now() }
     const existing = get().docs.some((item) => item.id === doc.id)
-    const noteKind = doc.type === 'letter' ? NOTE_LETTER : NOTE_RESUME
-    const snapshot = JSON.stringify({ ...doc, updated: Date.now() })
-    try {
-      if (existing) {
-        const { data, errors } = await client.models.CVVersion.update({
-          id: doc.id,
-          name: doc.title || (doc.type === 'resume' ? 'CV sans titre' : 'Lettre sans titre'),
-          notes: noteKind,
-          snapshot,
-        })
-        if (errors?.length) throw new Error(errors[0].message)
-        const updated = { ...doc, id: data?.id ?? doc.id, updated: Date.now() }
-        set(({ docs }) => ({ docs: [...docs.filter((item) => item.id !== doc.id), updated] }))
-      } else {
-        const { data, errors } = await client.models.CVVersion.create({
-          id: doc.id,
-          name: doc.title || (doc.type === 'resume' ? 'CV sans titre' : 'Lettre sans titre'),
-          notes: noteKind,
-          snapshot,
-        })
-        if (errors?.length) throw new Error(errors[0].message)
-        const created = { ...doc, id: data?.id ?? doc.id, updated: Date.now() }
-        set(({ docs }) => ({ docs: [created, ...docs.filter((item) => item.id !== created.id)] }))
-      }
-
-      // Synchronise aussi le CVDocument actif pour la compatibilité avec le générateur PDF serveur.
-      if (doc.type === 'resume') {
-        const cvPayload = {
-          templateId: templateToAmplify(doc.style.template),
-          sections: JSON.stringify({ order: doc.order, items: doc.items, summary: doc.summary }),
-          typography: JSON.stringify({ font: doc.style.font, density: doc.style.density, paper: doc.style.paper }),
-          accentColor: doc.style.accent,
-          atsMode: false,
-        }
-        const cvId = get().cvDocumentId
-        if (cvId) {
-          await client.models.CVDocument.update({ id: cvId, ...cvPayload })
-        } else {
-          const { data } = await client.models.CVDocument.create(cvPayload)
-          if (data?.id) set({ cvDocumentId: data.id })
-        }
-      }
-      useDocumentStorage.setState({ error: false, message: '' })
-    } catch (err) {
-      useDocumentStorage.setState({ error: true, message: formatAmplifyError(err, 'Échec de la sauvegarde du document.') })
+    if (existing) {
+      set(({ docs }) => ({ docs: docs.map((item) => (item.id === doc.id ? updated : item)) }))
+    } else {
+      set(({ docs }) => ({ docs: [updated, ...docs] }))
     }
+    writeDocs(get())
   },
+
   update: (id, patch) => {
     const current = get().docs.find((doc) => doc.id === id)
     if (!current || !Object.entries(patch).some(([key, value]) => current[key as keyof DocumentRecord] !== value)) return
@@ -332,18 +304,18 @@ export const useDocuments = create<{
       docs: docs.map((doc) => (doc.id === id ? next : doc)),
       history: { ...history, [id]: { past: [...(history[id]?.past ?? []).slice(-59), current], next: [] } },
     }))
-    // Sauvegarde automatique débouncée dans Amplify Data.
+    // Debounced write to localStorage.
     const previousTimer = saveTimers.get(id)
     if (previousTimer) window.clearTimeout(previousTimer)
     saveTimers.set(
       id,
       window.setTimeout(() => {
         saveTimers.delete(id)
-        const latest = get().docs.find((doc) => doc.id === id)
-        if (latest) void get().save(latest)
+        writeDocs(get())
       }, 600),
     )
   },
+
   undo: (id) =>
     set(({ docs, history }) => {
       const state = history[id]
@@ -356,6 +328,7 @@ export const useDocuments = create<{
         history: { ...history, [id]: { past: state.past.slice(0, -1), next: [current, ...state.next] } },
       }
     }),
+
   redo: (id) =>
     set(({ docs, history }) => {
       const state = history[id]
@@ -368,86 +341,39 @@ export const useDocuments = create<{
         history: { ...history, [id]: { past: [...state.past, current], next: state.next.slice(1) } },
       }
     }),
-  savePreset: async (doc, name) => {
+
+  savePreset: (doc, name) => {
     const preset: CvPreset = { id: newId(), name, style: doc.style, design: designOf(doc), backgroundImage: doc.backgroundImage }
-    await get().addPreset(preset)
+    get().addPreset(preset)
   },
-  addPreset: async (preset) => {
-    if (!isDataConfigured) {
-      useDocumentStorage.setState({ error: true, message: DATA_NOT_CONFIGURED_MESSAGE })
-      return
-    }
-    try {
-      const { data, errors } = await client.models.CVVersion.create({
-        name: preset.name,
-        notes: NOTE_PRESET,
-        snapshot: JSON.stringify(preset),
-      })
-      if (errors?.length) throw new Error(errors[0].message)
-      set(({ presets }) => ({ presets: [...presets, { ...preset, id: data?.id ?? preset.id }] }))
-    } catch (err) {
-      useDocumentStorage.setState({ error: true, message: formatAmplifyError(err, 'Impossible d’enregistrer le modèle.') })
-    }
+
+  addPreset: (preset) => {
+    set(({ presets }) => ({ presets: [...presets.filter((p) => p.id !== preset.id), preset] }))
+    writeDocs(get())
   },
-  remove: async (id) => {
-    if (!isDataConfigured) {
-      useDocumentStorage.setState({ error: true, message: DATA_NOT_CONFIGURED_MESSAGE })
-      return
-    }
-    try {
-      const { errors } = await client.models.CVVersion.delete({ id })
-      if (errors?.length) throw new Error(errors[0].message)
-      set(({ docs, jobs }) => ({
-        docs: docs.filter((doc) => doc.id !== id),
-        jobs: jobs.map((job) => ({ ...job, resume: job.resume === id ? '' : job.resume, letter: job.letter === id ? '' : job.letter })),
-      }))
-    } catch (err) {
-      useDocumentStorage.setState({ error: true, message: formatAmplifyError(err, 'Impossible de supprimer le document.') })
-    }
+
+  remove: (id) => {
+    set(({ docs, jobs }) => ({
+      docs: docs.filter((doc) => doc.id !== id),
+      jobs: jobs.map((job) => ({ ...job, resume: job.resume === id ? '' : job.resume, letter: job.letter === id ? '' : job.letter })),
+    }))
+    writeDocs(get())
   },
-  saveJob: async (job) => {
-    if (!isDataConfigured) {
-      useDocumentStorage.setState({ error: true, message: DATA_NOT_CONFIGURED_MESSAGE })
-      return
-    }
+
+  saveJob: (job) => {
     const existing = get().jobs.some((item) => item.id === job.id)
-    try {
-      if (existing) {
-        const { errors } = await client.models.CVVersion.update({
-          id: job.id,
-          name: `${job.company} · ${job.role}`,
-          notes: NOTE_JOB,
-          snapshot: JSON.stringify(job),
-        })
-        if (errors?.length) throw new Error(errors[0].message)
-        set(({ jobs }) => ({ jobs: jobs.map((item) => (item.id === job.id ? job : item)) }))
-      } else {
-        const { data, errors } = await client.models.CVVersion.create({
-          id: job.id,
-          name: `${job.company} · ${job.role}`,
-          notes: NOTE_JOB,
-          snapshot: JSON.stringify(job),
-        })
-        if (errors?.length) throw new Error(errors[0].message)
-        const saved = { ...job, id: data?.id ?? job.id }
-        set(({ jobs }) => ({ jobs: [saved, ...jobs] }))
-      }
-    } catch (err) {
-      useDocumentStorage.setState({ error: true, message: formatAmplifyError(err, 'Impossible d’enregistrer la candidature.') })
+    if (existing) {
+      set(({ jobs }) => ({ jobs: jobs.map((item) => (item.id === job.id ? job : item)) }))
+    } else {
+      set(({ jobs }) => ({ jobs: [job, ...jobs] }))
     }
+    writeDocs(get())
   },
-  removeJob: async (id) => {
-    if (!isDataConfigured) {
-      useDocumentStorage.setState({ error: true, message: DATA_NOT_CONFIGURED_MESSAGE })
-      return
-    }
-    try {
-      const { errors } = await client.models.CVVersion.delete({ id })
-      if (errors?.length) throw new Error(errors[0].message)
-      set(({ jobs }) => ({ jobs: jobs.filter((job) => job.id !== id) }))
-    } catch (err) {
-      useDocumentStorage.setState({ error: true, message: formatAmplifyError(err, 'Impossible de supprimer la candidature.') })
-    }
+
+  removeJob: (id) => {
+    set(({ jobs }) => ({ jobs: jobs.filter((job) => job.id !== id) }))
+    writeDocs(get())
   },
-  reset: () => set({ docs: [], jobs: [], presets: [], history: {}, cvDocumentId: null, loading: false }),
+
+  reset: () => set({ userId: '', docs: [], jobs: [], presets: [], history: {}, cvDocumentId: null, loading: false }),
 }))

@@ -1,0 +1,73 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Migrate `client/career.ts` to localStorage": [
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906301403
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906309659
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906843864
+      }
+    ],
+    "2. Migrate `client/memory.ts` to localStorage": [
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906301465
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906313707
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906853642
+      }
+    ],
+    "3. Migrate `client/documents.ts` to localStorage": [
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906301512
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906318328
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906863359
+      }
+    ],
+    "4. Restore routes and add per-user init in `src/App.tsx`; update `src/SourceSettings.tsx`": [
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906301595
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798906870869
+      },
+      {
+        "executionId": "40bf5b89-cd96-49ea-9f7a-2c35fca4ce65",
+        "chatSessionId": "sess_7dcd2bf3-378c-4c81-b6d6-6b01a2fc6ee8",
+        "timestamp": 1798908289672
+      }
+    ]
+  }
+}

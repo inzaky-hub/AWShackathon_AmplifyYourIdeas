@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+﻿﻿import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createBrowserRouter, Link, Navigate, NavLink, Outlet, RouterProvider, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { Authenticator } from '@aws-amplify/ui-react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, Clock3, FolderKanban, GitFork, Layers3, Menu, Moon, Network, Plus, Search, Settings, ShieldCheck, Sun, Trophy, X, Zap } from 'lucide-react'
 import { Cell, Pie, PieChart } from 'recharts'
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation } from 'd3'
 import Button from './Button'
-import AdminPage from './AdminPage'
 import { kinds, useCareer, type Entry, type Kind } from '@client/career'
-import { ApplicationTracker, DocumentEditor, DocumentsLibrary } from './DocumentStudio'
-import { DemoAccount, InterfaceKit, JourneyPage, MemoryPage, OfferPage, Onboarding, SkillsPage, WorkspaceSettings } from './MemoryPages'
+import { InterfaceKit, JourneyPage, MemoryPage, OfferPage, Onboarding, SkillsPage, WorkspaceSettings } from './MemoryPages'
 import { skillRows, useCopy, useMemory } from '@client/memory'
-import { useAdminStatus } from '@client/lib/adminAuth'
+import { useDocuments } from '@client/documents'
+import { AuthProvider, useAuth } from './auth'
+import { DocumentsLibrary, DocumentEditor, ApplicationTracker } from './DocumentStudio'
 
 const nav = [
   { title: 'Notes & Mémoire', url: '/' },
@@ -77,6 +76,7 @@ function Layout() {
   const selectedEntry = entries.find((entry) => entry.id === selected)
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
   const navigate = useNavigate()
+  const { signOut } = useAuth()
   const { pathname } = useLocation()
   const currentItem = nav.find(({ url }) => url === pathname || (url !== '/' && pathname.startsWith(`${url}/`)))
   const current = currentItem ? navTitle(currentItem) : t('Base de carrière', 'Career library')
@@ -111,7 +111,7 @@ function Layout() {
         <div className="border-t border-line pt-3"><h2 className={sectionLabel}>{t('Notes récentes', 'Recent notes')}</h2>{notes.filter((note) => note.state === 'active' || note.state === 'draft').slice(0, 5).map((note) => <Link key={note.id} onClick={() => setMobile(false)} to={`/?note=${note.id}`} className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-muted hover:bg-tint"><span className="size-1.5 shrink-0 rounded-full bg-brand" /><span className="truncate">{note.title}</span></Link>)}</div>
         <details className="group border-t border-line pt-2"><summary className="flex min-h-11 cursor-pointer items-center justify-between rounded-md px-3 text-sm text-muted hover:bg-tint">{t('Autres écrans', 'Other pages')}<ChevronRight size={15} className="group-open:rotate-90" /></summary>{[nav[12], ...nav.slice(1, 5), nav[8], nav[9]].map(navItem)}</details>
       </nav>
-      <div className="mt-auto pt-6">{navItem(nav[7])}{navItem(nav[13])}<button onClick={() => { setMobile(false); setMode('help') }} className="min-h-11 w-full rounded-md px-3 text-left text-sm text-muted hover:bg-tint hover:text-ink">Aide</button><Link to="/parametres" onClick={() => setMobile(false)} className="mt-3 flex min-h-12 items-center gap-2.5 border-t border-line px-2 pt-3">{avatar}<span className="truncate text-sm font-medium">{name}</span></Link></div>
+      <div className="mt-auto pt-6">{navItem(nav[7])}{navItem(nav[13])}<button onClick={() => { setMobile(false); setMode('help') }} className="min-h-11 w-full rounded-md px-3 text-left text-sm text-muted hover:bg-tint hover:text-ink">Aide</button><button onClick={() => void signOut()} className="min-h-11 w-full rounded-md px-3 text-left text-sm text-muted hover:bg-tint hover:text-ink">Se déconnecter</button><Link to="/parametres" onClick={() => setMobile(false)} className="mt-3 flex min-h-12 items-center gap-2.5 border-t border-line px-2 pt-3">{avatar}<span className="truncate text-sm font-medium">{name}</span></Link></div>
     </aside>
     <div className="lg:ml-16 xl:ml-60">
       <header className="flex min-h-16 items-center justify-between gap-2 border-b border-line bg-panel px-4 sm:px-8 xl:px-12">
@@ -241,19 +241,75 @@ function NotFound() {
   return <PageTitle icon={<Clock3 className="text-brand" />} title="Page introuvable" subtitle="Revenez à la vue d’ensemble pour continuer." />
 }
 
-function AdminRoute() {
-  const status = useAdminStatus()
-  if (status === 'checking') {
-    return <PageTitle icon={<ShieldCheck className="text-brand" />} title="Vérification des accès" subtitle="Contrôle du groupe Cognito Admin…" />
-  }
-  if (status !== 'admin') {
-    sessionStorage.setItem('sira-admin-access-denied', '1')
-    return <Navigate to="/" replace />
-  }
-  return <AdminPage />
+function ComingSoon({ title }: { title: string }) {
+  return <PageTitle icon={<Clock3 className="text-brand" />} title={title} subtitle="Bientôt disponible." />
 }
 
-const router = createBrowserRouter([{ path: '/', Component: Layout, children: [
+function AuthGate() {
+  const { session, loading } = useAuth()
+
+  useEffect(() => {
+    const id = session?.user.id
+    if (!id) return
+    useCareer.getState().setUser(id)
+    useMemory.getState().setUser(id)
+    useDocuments.getState().setUser(id)
+  }, [session?.user.id])
+
+  useEffect(() => {
+    if (!session) {
+      useCareer.getState().reset()
+      useMemory.getState().reset()
+      useDocuments.getState().reset()
+    }
+  }, [session])
+
+  if (loading) return <div className="grid min-h-screen place-items-center bg-canvas text-sm text-muted">Chargement…</div>
+  return session ? <Outlet /> : <Navigate to="/connexion" replace />
+}
+
+function AuthPage() {
+  const [signup, setSignup] = useState(false)
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const navigate = useNavigate()
+  const { session, signIn, signUp } = useAuth()
+  useEffect(() => { if (session) navigate('/', { replace: true }) }, [session, navigate])
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    const result = signup
+      ? await signUp(email.trim(), password, `${firstName.trim()} ${lastName.trim()}`.trim())
+      : await signIn(email.trim(), password)
+    setBusy(false)
+    if (result) setError(result)
+  }
+  return <main className="grid min-h-screen place-items-center bg-canvas px-5 py-12 text-ink">
+    <section className="w-full max-w-md rounded-2xl border border-line bg-panel p-6 shadow-sm sm:p-8">
+      <Link to="/" className="font-display text-4xl tracking-[-.05em]">Sira<span className="text-clay">.</span></Link>
+      <h1 className="mt-8 font-display text-4xl leading-tight">{signup ? 'Créer un compte' : 'Se connecter'}</h1>
+      <p className="mt-2 text-sm leading-6 text-muted">{signup ? 'Inscrivez-vous avec votre e-mail et votre mot de passe.' : 'Accédez à votre espace Sira.'}</p>
+      <form className="mt-6 space-y-4" onSubmit={submit}>
+        {signup && <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">Prénom<input required autoComplete="given-name" className={`${field} mt-1.5`} value={firstName} onChange={(e) => setFirstName(e.target.value)} /></label>
+          <label className="block text-sm font-semibold">Nom<input required autoComplete="family-name" className={`${field} mt-1.5`} value={lastName} onChange={(e) => setLastName(e.target.value)} /></label>
+        </div>}
+        <label className="block text-sm font-semibold">E-mail<input required type="email" autoComplete="email" className={`${field} mt-1.5`} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="block text-sm font-semibold">Mot de passe<input required type="password" autoComplete={signup ? 'new-password' : 'current-password'} minLength={8} className={`${field} mt-1.5`} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        {error && <p role="alert" className="rounded-lg bg-clay-soft p-3 text-sm text-clay">{error}</p>}
+        <Button className="w-full" type="submit" disabled={busy}>{busy ? 'Chargement…' : signup ? 'Créer mon compte' : 'Se connecter'}<ArrowRight size={16} /></Button>
+      </form>
+      <Button variant="ghost" className="mt-3 w-full" type="button" onClick={() => { setSignup(!signup); setError('') }}>{signup ? 'Déjà un compte ? Se connecter' : 'Créer un compte'}</Button>
+    </section>
+  </main>
+}
+
+const router = createBrowserRouter([{ path: '/connexion', Component: AuthPage }, { element: <AuthGate />, children: [{ path: '/', Component: Layout, children: [
   { index: true, Component: MemoryPage },
   { path: 'notes', Component: MemoryPage },
   { path: 'tableau-de-bord', Component: Dashboard },
@@ -265,15 +321,14 @@ const router = createBrowserRouter([{ path: '/', Component: Layout, children: [
   { path: 'cv/:id', element: <DocumentEditor type="resume" /> },
   { path: 'lettres', element: <DocumentsLibrary type="letter" /> },
   { path: 'lettres/:id', element: <DocumentEditor type="letter" /> },
-  { path: 'candidatures', Component: ApplicationTracker },
+  { path: 'candidatures', element: <ApplicationTracker /> },
   { path: 'parametres', Component: WorkspaceSettings },
-  { path: 'admin', Component: AdminRoute },
-  { path: 'connexion', Component: DemoAccount },
+  { path: 'admin', element: <ComingSoon title="Administration" /> },
   { path: 'onboarding', Component: Onboarding },
   { path: 'kit', Component: InterfaceKit },
   { path: '*', Component: NotFound },
-] }], { future: { v7_relativeSplatPath: true } })
+] }]}], { future: { v7_relativeSplatPath: true } })
 
 export default function App() {
-  return <Authenticator><RouterProvider router={router} /></Authenticator>
+  return <AuthProvider><RouterProvider router={router} /></AuthProvider>
 }
